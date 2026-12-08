@@ -1403,7 +1403,22 @@
     document.querySelectorAll(".nav-tab").forEach((b) => {
       b.classList.toggle("active", b.dataset.tab === tabId);
     });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  window.switchEvoTab = switchTab;
+
+  window.tryVirtualEvoSimulator = async function () {
+    const selT = $("selTransport");
+    if (selT) {
+      selT.value = "virtual-evo";
+      selT.dispatchEvent(new Event("change"));
+    }
+    if (session.deviceState.connected) {
+      await session.disconnect().catch(() => {});
+    }
+    await handleConnectToggle();
+    switchTab("studio");
+  };
 
   let sampleArt = null;
 
@@ -1827,7 +1842,10 @@
     appendLog(envHint);
 
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker
+        .register("./sw.js", { updateViaCache: "none" })
+        .then((reg) => reg.update().catch(() => {}))
+        .catch(() => {});
     }
   }
 

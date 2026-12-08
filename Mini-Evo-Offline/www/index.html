@@ -443,7 +443,7 @@
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       padding-bottom: var(--safe-bottom);
     }
 
@@ -564,7 +564,7 @@
         </div>
       </div>
       <div class="top-actions">
-        <button id="btnOpenGuide" type="button" onclick="document.getElementById('guideModal').classList.add('open')" title="Offline Camera Setup Guide" style="padding:6px 10px; font-size:12px;">❓ Guide</button>
+        <button id="btnOpenGuide" type="button" onclick="window.switchEvoTab ? window.switchEvoTab('guide') : null" title="Step-by-Step Camera Setup &amp; Printing Guide" style="padding:6px 10px; font-size:12px;">📖 Guide</button>
         <span id="connStatusPill" class="status-pill">○ Offline</span>
         <button id="btnQuickConnect" class="btn-copper" type="button">Connect</button>
       </div>
@@ -601,14 +601,19 @@
             🖨️ Pull Lever to Print (600×800)
           </button>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; flex-wrap:wrap;">
             <label class="chk-row" style="margin:0;">
               <input id="chkDryRun" type="checkbox" />
               <span>🧪 0-Film Dry Run</span>
             </label>
-            <button id="btnDownload600" type="button" style="font-size:12px; padding:6px 10px;">
-              ⬇ Save 600×800 JPG
-            </button>
+            <div style="display:flex; gap:6px;">
+              <button type="button" onclick="window.switchEvoTab && window.switchEvoTab('guide')" style="font-size:12px; padding:6px 10px;">
+                📖 Evo Guide
+              </button>
+              <button id="btnDownload600" type="button" style="font-size:12px; padding:6px 10px;">
+                ⬇ Save 600×800 JPG
+              </button>
+            </div>
           </div>
 
           <div id="printProgressWrap" class="progress-wrap">
@@ -1033,12 +1038,124 @@ Ready — exports strict Baseline sRGB JPEG with FUJIFILM EXIF tags for DCIM/100
         </div>
       </div>
     </section>
+
+    <!-- TAB 5: FULL STEP-BY-STEP CAMERA GUIDE & TROUBLESHOOTING -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="card" style="border-color: var(--copper);">
+        <h3 style="font-size:16px;">
+          <span>📖 Complete User Guide: Instax Mini Evo &amp; Mini Evo 2</span>
+          <button class="btn-copper" type="button" onclick="window.tryVirtualEvoSimulator && window.tryVirtualEvoSimulator()" style="font-size:12px; padding:6px 11px;">
+            🧪 Test Virtual Evo 2 Now
+          </button>
+        </h3>
+        <p style="font-size:13px; color:var(--text-muted); line-height:1.55; margin:0;">
+          100% offline quick-start guide covering <strong>camera Pairing Registration</strong>, direct <strong>Phone → Camera</strong>
+          Bluetooth &amp; Wi-Fi printing, <strong>Remote Shutter</strong>, and the <strong>2× sharper <code>1600 × 600</code> microSD DCF</strong> print method.
+        </p>
+      </div>
+
+      <div class="studio-grid">
+        <div>
+          <div class="card">
+            <h3>1️⃣ Prepare Your Camera (20-Second First-Time Setup)</h3>
+            <div class="guide-step">
+              <strong>Why this differs from Mini Link printers:</strong><br />
+              Screenless <em>Link</em> printers accept open Bluetooth connections automatically. By contrast, the <strong>Mini Evo</strong> and <strong>Mini Evo 2</strong> enforce a strict <strong>1-to-1 Pairing Registration</strong> lock.
+            </div>
+            <div class="guide-step">
+              <strong>Step A — Free the 1-to-1 Bluetooth Lock:</strong><br />
+              Force-close the official Fujifilm <em>instax mini Evo</em> app on your phone (or turn OFF Bluetooth on any other previously paired phone/tablet).
+            </div>
+            <div class="guide-step">
+              <strong>Step B — Clear Old Phone (Only if switching devices):</strong><br />
+              • <strong>Mini Evo (1st Gen):</strong> Press <code>MENU/OK</code> → <code>BLUETOOTH SETTINGS</code> → <code>DELETE PAIRING REG.</code> → <code>OK</code>.<br />
+              • <strong>Mini Evo 2 (Touchscreen):</strong> Tap <code>Settings (⚙️)</code> → <code>BLUETOOTH SETTINGS</code> → <code>DELETE PAIRING REG.</code>
+            </div>
+            <div class="guide-step" style="margin-bottom:0;">
+              <strong>Step C — Start Pairing Registration:</strong><br />
+              Select <code>BLUETOOTH SETTINGS</code> → <code>PAIRING REGISTRATION</code> on the camera screen. Your camera will now actively broadcast <code>INSTAX-XXXXXXXX</code>.<br />
+              <span style="color:#f2c068;">⚠️ <strong>iPhone Tip:</strong> Never pair inside iOS <code>Settings → Bluetooth</code> first! Pairing a BLE camera in iOS system settings hides its GATT services from apps. Always initiate connection from inside this app / Bluefy.</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>2️⃣ Connect Phone or Computer → Camera</h3>
+            <div class="guide-step">
+              <strong>🤖 Android Phone (Zero Computer):</strong><br />
+              • <em>Native App:</em> Install <code>Mini-Evo-Offline-Android.apk</code>, choose <strong>📱 Native Phone BLE 5.2</strong> (or <strong>📶 Mini Evo 2 Direct Wi-Fi</strong>), and tap <strong>Connect</strong>.<br />
+              • <em>Browser:</em> Open this page in <strong>Chrome, Edge, or Brave</strong>, choose <strong>🌐 Web Bluetooth</strong>, and tap <strong>Connect</strong>.
+            </div>
+            <div class="guide-step">
+              <strong>🍎 iPhone / iPad:</strong><br />
+              • <em>On the Go (No Computer):</em> Open this URL inside the free <strong>Bluefy – Web BLE Browser</strong> app and connect via <strong>🌐 Web Bluetooth</strong>.<br />
+              • <em>Native Xcode Build:</em> Run <code>./scripts/setup-ios.sh</code> on macOS to install the native <code>CoreBluetooth</code> app.<br />
+              • <em>At Home in Regular Safari:</em> Run <code>python3 cli/instax_evo.py --serve</code> on your computer and open <code>http://192.168.x.x:8766</code>.
+            </div>
+            <div class="guide-step" style="margin-bottom:0; border-color:var(--copper);">
+              <strong>🚨 Crucial Step Right After Pairing!</strong><br />
+              Confirm any numeric PIN shown on the camera LCD, then <strong>press <code>BACK</code> / half-press the shutter button to exit the camera's Settings menu back to the main live shooting screen!</strong><br />
+              <em>Why:</em> While the camera LCD sits inside a Settings menu, the firmware replies <code>CAMERA_BUSY (0x02)</code> to print and remote shutter commands.
+              <div style="margin-top:8px;">
+                <button type="button" onclick="window.switchEvoTab && window.switchEvoTab('probe')" style="font-size:12px;">
+                  🔗 Open Connect &amp; Pairing Tab →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>3️⃣ Wireless Print (800×600) vs. Pro microSD Print (1600×600 Dots)</h3>
+            <div class="guide-step">
+              <strong>🖨️ Direct Wireless Printing (<code>🎨 Print Studio</code>):</strong><br />
+              1. Pick 1–9 photos, dial any of the <strong>10 Lens × 10 Film (100 styles)</strong>, drag on canvas to frame, and add optional QR codes or captions.<br />
+              2. Check <strong>🧪 0-Film Dry Run</strong> first to test 100% of packet transmission with <strong>zero film exposed</strong>.<br />
+              3. Uncheck Dry Run and tap <strong>🖨️ Pull Lever to Print (600×800)</strong> (~14s development).
+            </div>
+            <div class="guide-step" style="margin-bottom:0;">
+              <strong>💾 2× Sharper Physical Lever Print via microSD (<code>1600 × 600</code> Dots!):</strong><br />
+              Bluetooth printing exposes at <code>800 × 600</code> dots, whereas printing from the camera's <strong>microSD slot</strong> unlocks full <strong><code>1600 × 600</code> dots</strong> optical print-head density!<br />
+              1. Design your photo/collage/QR in <strong>🎨 Print Studio</strong>.<br />
+              2. Open <strong>💾 Full-Res SD</strong>, select <strong>Mini Evo (1920×2560)</strong> or <strong>Mini Evo 2 (1920×2560 / 3072×4096)</strong>, and tap <strong>📦 Export Ready-to-Unzip <code>DCIM/100_FUJI.zip</code></strong>.<br />
+              3. Extract to the root of a microSD card (so the file is at <code>DCIM/100_FUJI/DSCF0001.JPG</code> — Baseline <code>SOF0</code> sRGB + <code>FUJIFILM</code> EXIF are injected automatically).<br />
+              4. Insert card into camera → press <strong>Playback (▶)</strong> → pull the physical print lever!
+              <div style="margin-top:8px;">
+                <button type="button" onclick="window.switchEvoTab && window.switchEvoTab('sdcard')" style="font-size:12px;">
+                  💾 Open Full-Res SD Exporter →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>4️⃣ Troubleshooting &amp; Hardware FAQ</h3>
+            <div class="guide-step">
+              <strong>• Camera invisible in Bluetooth scan?</strong><br />
+              Close the official Fujifilm app on all phones and enter <code>BLUETOOTH SETTINGS → PAIRING REGISTRATION</code> on the camera. If you customized <code>OWN NAME</code> on the camera, enable <strong>Probe Mode: Show all nearby BLE devices</strong> in <strong>🔬 Connect/Probe</strong>.
+            </div>
+            <div class="guide-step">
+              <strong>• <code>SECURITY_CODE_ERROR (132 / 0x84)</code>?</strong><br />
+              Camera still holds a token from another phone. Run <code>DELETE PAIRING REG.</code> on the camera, re-enter <code>PAIRING REGISTRATION</code>, and enter any LCD PIN in <strong>🔬 Connect/Probe</strong>.
+            </div>
+            <div class="guide-step">
+              <strong>• Dry Run works, physical print refuses (<code>LOW_POWER 144</code>)?</strong><br />
+              Driving the film ejection rollers requires high current—charge battery above <strong>20–30%</strong> and click the rear film door firmly shut.
+            </div>
+            <div class="guide-step" style="margin-bottom:0;">
+              <strong>• Can I connect a USB-C cable directly from my phone to the camera?</strong><br />
+              <strong>No</strong>—Fujifilm wired the USB-C port on both Mini Evo and Mini Evo 2 for <strong>charging power only</strong> (no USB data lines). Use Bluetooth, Evo 2 Wi-Fi, or a USB-C microSD card reader.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <nav class="bottom-nav" aria-label="Primary sections">
     <button class="nav-tab active" data-tab="studio" type="button">
       <span class="ico">🎨</span>
-      <span>Print Studio</span>
+      <span>Studio</span>
     </button>
     <button class="nav-tab" data-tab="shutter" type="button">
       <span class="ico">📸</span>
@@ -1050,7 +1167,11 @@ Ready — exports strict Baseline sRGB JPEG with FUJIFILM EXIF tags for DCIM/100
     </button>
     <button class="nav-tab" data-tab="probe" type="button">
       <span class="ico">🔬</span>
-      <span>Connect/Probe</span>
+      <span>Connect</span>
+    </button>
+    <button class="nav-tab" data-tab="guide" type="button">
+      <span class="ico">📖</span>
+      <span>Guide</span>
     </button>
   </nav>
 
