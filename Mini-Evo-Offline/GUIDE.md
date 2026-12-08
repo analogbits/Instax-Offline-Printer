@@ -34,15 +34,17 @@ Unlike screenless *Instax Link* printers (which broadcast open Bluetooth beacons
   1. Open **[Mini Evo Offline Studio](https://analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/www/index.html)** in Android Chrome, Edge, or Brave.
   2. In **🔬 Connect/Probe**, choose **🌐 Web Bluetooth** and tap **Connect**.
 
-### 🍎 iPhone / iPad → Camera
-* **Method A — Away from Home, Zero Computer (Free Bluefy Web BLE App):**
-  1. Because Apple disables Web Bluetooth in iOS Safari, install the free **[Bluefy – Web BLE Browser](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)** from the App Store.
-  2. Open `https://analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/www/index.html` inside Bluefy.
-  3. Put your camera in **`PAIRING REGISTRATION`**, tap **Connect** (using **🌐 Web Bluetooth**), and select `INSTAX-XXXXXXXX`.
-* **Method B — Native iOS App (Xcode / `CoreBluetooth`):**
-  * On a Mac with Xcode & CocoaPods, run `cd Mini-Evo-Offline && ./scripts/setup-ios.sh && npx cap open ios` to install the native `CoreBluetooth` + `EvoWifiBridge` app onto your iPhone.
-* **Method C — Regular iPhone Safari at Home (Local Wi-Fi Bridge):**
-  * On any home computer, run `python3 Mini-Evo-Offline/cli/instax_evo.py --serve` and open the displayed `http://192.168.x.x:8766` URL in regular iPhone Safari.
+### 🍎 iPhone / iPad Limitation Notice (Direct Browser Bluetooth Will NOT Work)
+
+> [!WARNING]
+> **Direct browser-to-camera Bluetooth printing will NOT work on an iPhone or iPad.**
+> Apple completely disables the Web Bluetooth API (`navigator.bluetooth`) across **all iOS browsers** (Safari, Chrome, Edge, Brave, and Firefox), and Fujifilm's Mini Evo 1-to-1 camera pairing handshake prevents unauthenticated iOS browser connections (plus the camera's USB-C port is charging-only). Direct wireless printing from this web app/APK requires **Android** or **macOS / Windows / Linux** (Chrome, Edge, Brave).
+
+**How iPhone users CAN still use this studio:**
+1. **No Computer Needed (Studio + Official App):** Create your 10×10 dial looks, collages, frames & QR codes in the web studio on your iPhone → tap **⬇ Save 600×800 JPG** to your Camera Roll → send it via *Direct Print* in Fujifilm's *instax mini Evo* iOS app.
+2. **2× Sharper microSD Print (`1600 × 600` Dots):** Export **`DCIM/100_FUJI.zip`** in **💾 Full-Res SD** onto a USB-C microSD card reader, insert the microSD into the camera, and pull the physical print lever.
+3. **At-Home Computer Wi-Fi Bridge:** Run `Start-Mini-Evo-iPhone-Bridge` (`python3 Mini-Evo-Offline/cli/instax_evo.py --serve`) on a Mac, Windows, or Linux computer on your Wi-Fi so the computer relays the Bluetooth connection while you edit in iPhone Safari.
+4. **Native Developer Build (`CoreBluetooth`):** Developers on macOS with Xcode & an Apple Developer account can compile the native iOS project via `./scripts/setup-ios.sh`.
 
 ### ⚠️ Crucial Step Right After Pairing!
 Once paired and connected, **press `BACK` / exit the Settings menu on your camera** so the camera returns to its **main live shooting screen**!

@@ -1062,8 +1062,7 @@
 
   function detectRecommendedTransport() {
     if (isCapacitorNative()) return "capacitor-ble";
-    if (hasWebBluetooth()) return "web-ble";
-    return "virtual-evo";
+    return "web-ble";
   }
 
   function createTransport(kind) {

@@ -45,13 +45,14 @@ While standalone *Instax Link* printers accept open, unauthenticated Bluetooth c
 * **Option B — Zero-Install Browser:**
   * Open `https://analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/www/index.html` in **Android Chrome, Edge, or Brave**, select **🌐 Web Bluetooth**, and tap **Connect**.
 
-### 🍎 2. iPhone / iPad → Camera
-* **Option A — Native iOS App (Xcode / CoreBluetooth):**
-  * On macOS with Xcode & CocoaPods installed, run `cd Mini-Evo-Offline && ./scripts/setup-ios.sh && npx cap open ios` to install the native `CoreBluetooth` + `EvoWifiBridge` app directly onto your iPhone.
-* **Option B — Zero Computer on the Go (Bluefy Web BLE):**
-  * Open `https://analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/www/index.html` inside the free [Bluefy – Web BLE Browser](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055) on iOS and connect via **🌐 Web Bluetooth**.
-* **Option C — Regular iPhone Safari at Home (Local Bridge):**
-  * Run `python3 Mini-Evo-Offline/cli/instax_evo.py --serve` on a Mac/Windows/Linux machine on your Wi-Fi and open the displayed `http://192.168.x.x:8766` link in regular iPhone Safari.
+### 🍎 2. iPhone / iPad Notice (Direct iPhone Browser → Camera Bluetooth Will NOT Work)
+> [!WARNING]
+> **Direct iPhone/iPad browser-to-camera Bluetooth printing will NOT work** because Apple disables Web Bluetooth (`navigator.bluetooth`) across all iOS browsers (Safari, Chrome, Edge, Brave, Firefox). Opening the Web Studio on an iPhone displays a prominent warning banner and blocks direct BLE connection attempts so it never fails silently.
+
+* **Option A — Edit on iPhone + Print via Official App (No Computer):** Design collages, 10×10 dial effects & QR codes in the Web Studio, tap **⬇ Save 600×800 JPG** to Photos, and print via Fujifilm's *instax mini Evo* iOS app.
+* **Option B — 2× Sharper USB-C microSD Export (`1600 × 600` Dots):** Export **`DCIM/100_FUJI.zip`** in **💾 Full-Res SD** to a microSD card and pull the camera's physical print lever.
+* **Option C — At-Home Computer Wi-Fi Bridge:** Run `Start-Mini-Evo-iPhone-Bridge` (`python3 Mini-Evo-Offline/cli/instax_evo.py --serve`) on a Mac/Windows/Linux machine on your Wi-Fi so your computer handles the Bluetooth link for iPhone Safari.
+* **Option D — Native Xcode Developer Build (`CoreBluetooth`):** On macOS with Xcode & CocoaPods, run `cd Mini-Evo-Offline && ./scripts/setup-ios.sh && npx cap open ios`.
 
 ### 💻 3. Command-Line Engine & Virtual Hardware Simulator (`cli/`)
 

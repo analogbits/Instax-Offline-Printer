@@ -1087,11 +1087,13 @@ Ready — exports strict Baseline sRGB JPEG with FUJIFILM EXIF tags for DCIM/100
               • <em>Native App:</em> Install <code>Mini-Evo-Offline-Android.apk</code>, choose <strong>📱 Native Phone BLE 5.2</strong> (or <strong>📶 Mini Evo 2 Direct Wi-Fi</strong>), and tap <strong>Connect</strong>.<br />
               • <em>Browser:</em> Open this page in <strong>Chrome, Edge, or Brave</strong>, choose <strong>🌐 Web Bluetooth</strong>, and tap <strong>Connect</strong>.
             </div>
-            <div class="guide-step">
-              <strong>🍎 iPhone / iPad:</strong><br />
-              • <em>On the Go (No Computer):</em> Open this URL inside the free <strong>Bluefy – Web BLE Browser</strong> app and connect via <strong>🌐 Web Bluetooth</strong>.<br />
-              • <em>Native Xcode Build:</em> Run <code>./scripts/setup-ios.sh</code> on macOS to install the native <code>CoreBluetooth</code> app.<br />
-              • <em>At Home in Regular Safari:</em> Run <code>python3 cli/instax_evo.py --serve</code> on your computer and open <code>http://192.168.x.x:8766</code>.
+            <div class="guide-step" style="border-color:rgba(240,104,104,0.75); background:rgba(240,104,104,0.10);">
+              <strong style="color:#ffb0b0;">🚫 iPhone / iPad Important Notice: Direct Browser → Camera Bluetooth Will NOT Work</strong><br />
+              Apple blocks Web Bluetooth across <strong>all iPhone &amp; iPad browsers</strong> (Safari, Chrome, Edge, Brave, Firefox on iOS). Direct browser/app Bluetooth printing only works on <strong>Android</strong> or <strong>Mac / Windows / Linux</strong>.<br />
+              <strong>Working options for iPhone users:</strong><br />
+              1. <em>Studio + Official App:</em> Edit collages, 10×10 dials &amp; QR codes here → tap <strong>⬇ Save 600×800 JPG</strong> → print via Fujifilm's <em>instax mini Evo</em> iOS app.<br />
+              2. <em>USB-C microSD Reader (2× Sharper <code>1600×600</code>):</em> Export <code>DCIM/100_FUJI.zip</code> in <strong>💾 Full-Res SD</strong>.<br />
+              3. <em>At-Home Mac/PC Bridge:</em> Run <code>Start-Mini-Evo-iPhone-Bridge</code> on a computer so the computer handles the Bluetooth link.
             </div>
             <div class="guide-step" style="margin-bottom:0; border-color:var(--copper);">
               <strong>🚨 Crucial Step Right After Pairing!</strong><br />
@@ -1210,6 +1212,35 @@ Ready — exports strict Baseline sRGB JPEG with FUJIFILM EXIF tags for DCIM/100
         • <code>SECURITY_CODE_ERROR (132)</code>: Run <code>DELETE PAIRING REG.</code> on camera and reconnect in <code>PAIRING REGISTRATION</code>.<br />
         • <code>CAMERA_BUSY (2)</code>: Press <code>BACK</code> / half-press shutter on camera to exit LCD menus.<br />
         • <strong>USB-C Cable Note:</strong> The camera's USB-C port is wired for <em>charging only</em> (no USB data). Charge above 20% before printing.
+      </div>
+    </div>
+  </div>
+
+  <div id="iphoneBlockedModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-sheet" role="dialog" aria-labelledby="iphoneBlockedTitle" style="border-color:var(--danger);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 id="iphoneBlockedTitle" style="margin:0; color:#ff9e9e;">🚫 Direct Bluetooth Unavailable on iPhone</h2>
+        <button type="button" onclick="document.getElementById('iphoneBlockedModal').classList.remove('open')" style="padding:5px 10px;">✕ Close</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-main); line-height:1.55; margin-top:0;">
+        <strong>Direct browser-to-camera Bluetooth printing will NOT work on an iPhone or iPad.</strong> Apple blocks the Web Bluetooth API across all iOS browsers (Safari, Chrome, Edge, Brave, and Firefox), and the Mini Evo's USB-C port is wired for charging only.
+      </p>
+      <div class="guide-step">
+        <strong>How to print using an iPhone instead:</strong><br />
+        • <strong>Option 1 (No Computer Needed):</strong> Frame your collage, 10×10 dials &amp; QR code here, tap <strong>⬇ Save 600×800 JPG</strong> to save to your Camera Roll, and print via <em>Direct Print</em> in Fujifilm's iOS app.<br />
+        • <strong>Option 2 (2× Sharper <code>1600×600</code> microSD):</strong> Tap <strong>💾 Full-Res SD</strong> below to export a camera-ready <code>DCIM/100_FUJI.zip</code> to a USB-C microSD card reader.<br />
+        • <strong>Option 3 (At Home via Mac/PC):</strong> Run <code>Start-Mini-Evo-iPhone-Bridge</code> on your computer so your computer relays the Bluetooth connection.
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn-copper" type="button" onclick="document.getElementById('iphoneBlockedModal').classList.remove('open'); document.getElementById('btnDownload600').click();">
+          ⬇ Save 600×800 JPG to Photos
+        </button>
+        <button type="button" onclick="document.getElementById('iphoneBlockedModal').classList.remove('open'); window.switchEvoTab && window.switchEvoTab('sdcard');">
+          💾 Open Full-Res SD Exporter
+        </button>
+        <button type="button" onclick="document.getElementById('iphoneBlockedModal').classList.remove('open'); window.tryVirtualEvoSimulator && window.tryVirtualEvoSimulator();">
+          🧪 Demo Virtual Simulator
+        </button>
       </div>
     </div>
   </div>

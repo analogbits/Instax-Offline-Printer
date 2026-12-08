@@ -1144,9 +1144,24 @@
       }/10 • MTU ${ds.mtu}`;
       connectBtn.textContent = "Disconnect";
     } else {
-      pill.textContent = "○ Offline";
-      pill.className = "status-pill";
-      detail.textContent = "No camera connected — tap Connect or test with Virtual Mini Evo 2";
+      const iosBlocked =
+        !Transports.isCapacitorNative() &&
+        Transports.isIOSDevice &&
+        Transports.isIOSDevice() &&
+        !Transports.hasWebBluetooth();
+      if (iosBlocked && $("selTransport") && $("selTransport").value === "web-ble") {
+        pill.textContent = "🚫 iOS BLE Blocked";
+        pill.className = "status-pill";
+        pill.style.borderColor = "var(--danger)";
+        pill.style.color = "#ffb4b4";
+        detail.textContent = "⚠️ Direct iPhone Browser → Camera Bluetooth will NOT work (blocked by Apple iOS)";
+      } else {
+        pill.textContent = "○ Offline";
+        pill.className = "status-pill";
+        pill.style.borderColor = "";
+        pill.style.color = "";
+        detail.textContent = "No camera connected — tap Connect or select Virtual Mini Evo 2 to test";
+      }
       connectBtn.textContent = "Connect";
     }
 
@@ -1232,6 +1247,21 @@
     };
   }
 
+  function isIphoneWebBleBlocked(cfg) {
+    return (
+      !Transports.isCapacitorNative() &&
+      Transports.isIOSDevice &&
+      Transports.isIOSDevice() &&
+      !Transports.hasWebBluetooth() &&
+      (!cfg || cfg.transportKind === "web-ble")
+    );
+  }
+
+  function openIphoneBlockedModal() {
+    const m = $("iphoneBlockedModal");
+    if (m) m.classList.add("open");
+  }
+
   async function handleConnectToggle() {
     if (session.deviceState.connected) {
       await session.disconnect();
@@ -1240,6 +1270,12 @@
       return;
     }
     const cfg = getConnectionConfigFromUi();
+    if (isIphoneWebBleBlocked(cfg)) {
+      openIphoneBlockedModal();
+      appendLog("Blocked on iOS: Direct iPhone browser -> Mini Evo Bluetooth is disabled by Apple iOS WebKit.", "error");
+      showToast("Direct Bluetooth will NOT work in iPhone browsers (blocked by Apple iOS)", true);
+      return;
+    }
     const btn = $("btnQuickConnect");
     btn.disabled = true;
     btn.textContent = "Connecting...";
@@ -1260,6 +1296,12 @@
 
   async function handlePullPrintLever() {
     if (!session.deviceState.connected) {
+      const cfg = getConnectionConfigFromUi();
+      if (isIphoneWebBleBlocked(cfg)) {
+        openIphoneBlockedModal();
+        showToast("Direct Bluetooth printing will NOT work on iPhone browsers", true);
+        return;
+      }
       showToast("Connect to your Mini Evo (or Virtual Simulator) first!", true);
       switchTab("probe");
       return;
@@ -1922,57 +1964,52 @@
 
     if (Transports.isCapacitorNative()) return;
 
-    // 2. If running inside Bluefy on iPhone/iPad (Web Bluetooth active on iOS!)
+    // 2. If running inside a third-party WebBLE browser on iPhone/iPad (e.g. Bluefy)
     if (Transports.isBluefyBrowser && Transports.isBluefyBrowser()) {
       banner.style.display = "block";
-      banner.style.borderColor = "rgba(76, 224, 150, 0.5)";
+      banner.style.background = "rgba(240, 104, 104, 0.14)";
+      banner.style.borderColor = "rgba(240, 104, 104, 0.65)";
       banner.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:start; gap:10px;">
-          <div>
-            <strong style="color:var(--green);">🟢 iPhone / iPad Direct Bluetooth Ready (Bluefy WebBLE Detected)</strong><br />
-            1. Do <strong>not</strong> pair in iOS <code>Settings → Bluetooth</code> first (if paired there, tap <em>Forget This Device</em>).<br />
-            2. On your Mini Evo / Evo 2, open <code>MENU → BLUETOOTH SETTINGS → PAIRING REGISTRATION</code>, tap <strong>Connect</strong> above, then exit the camera menu back to shooting view!
-          </div>
-          <button type="button" onclick="this.closest('#iosCapabilityBanner').style.display='none'" style="padding:4px 8px; font-size:11px;">✕</button>
+        <div>
+          <strong style="color:#ff9e9e;">⚠️ iPhone / iOS Warning: Direct iPhone → Mini Evo Bluetooth Is Not Supported</strong><br />
+          Even inside WebBLE browsers on iOS, Apple's iOS Bluetooth stack and the Mini Evo's locked 1-to-1 camera pairing handshake prevent reliable direct iPhone-to-camera printing.<br />
+          <strong>Working ways to print from iPhone:</strong>
+          tap <strong>⬇ Save 600×800 JPG</strong> below (then print via Fujifilm's iOS app), export <strong>💾 Full-Res SD</strong> (<code>DCIM/100_FUJI.zip</code>) to a USB-C microSD reader, or run <code>Start-Mini-Evo-iPhone-Bridge</code> on a Mac/PC.
         </div>
       `;
       return;
     }
 
-    // 3. If running in regular iOS Safari / iOS Chrome / iOS Edge OR desktop Safari/Firefox without Web Bluetooth
+    // 3. If running in iPhone/iPad Safari, Chrome, Edge, Brave, Firefox OR desktop Safari/Firefox without Web Bluetooth
     if (!Transports.hasWebBluetooth()) {
       const isIOS = Transports.isIOSDevice && Transports.isIOSDevice();
-      const bluefyDeepLink = "bluefy://open?url=" + encodeURIComponent(location.href);
       banner.style.display = "block";
       if (isIOS) {
+        banner.style.background = "rgba(240, 104, 104, 0.16)";
+        banner.style.borderColor = "rgba(240, 104, 104, 0.78)";
         banner.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:start; gap:10px;">
-            <div style="flex:1;">
-              <strong style="color:var(--copper-bright);">📱 iPhone &amp; iPad Direct Printing (Apple disables Web Bluetooth in Safari/iOS Chrome)</strong>
-              <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:8px;">
-                <a href="${bluefyDeepLink}" class="btn-copper" style="text-decoration:none; padding:7px 12px; border-radius:9px; font-size:12px; display:inline-block;">
-                  📲 1-Tap Open in Bluefy (Direct Phone → Camera)
-                </a>
-                <a href="https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055" target="_blank" rel="noopener" style="text-decoration:none; padding:7px 11px; border-radius:9px; font-size:12px; background:#14161c; color:var(--silver); border:1px solid var(--border); display:inline-block;">
-                  ⬇️ Get Free Bluefy App
-                </a>
-                <button type="button" onclick="window.switchEvoTab && window.switchEvoTab('sdcard')" style="font-size:12px; padding:7px 11px;">
-                  💾 Full-Res microSD Mode
-                </button>
-              </div>
-              <div style="margin-top:6px; font-size:11.5px; color:var(--text-muted);">
-                🏠 <em>At home in regular Safari (zero iOS apps):</em> Double-click <code>Start-Mini-Evo-iPhone-Bridge</code> on your Mac/PC (or build the native iOS <code>CoreBluetooth</code> app via <code>setup-ios.sh</code>).
-              </div>
+          <div>
+            <div style="font-size:13.5px; font-weight:800; color:#ffb0b0; margin-bottom:5px;">
+              🚫 IMPORTANT iPHONE / iPAD NOTICE: Direct Bluetooth Printing Will NOT Work on iPhone
             </div>
-            <button type="button" onclick="this.closest('#iosCapabilityBanner').style.display='none'" style="padding:4px 8px; font-size:11px;">✕</button>
+            <div style="color:#f5dede; font-size:12.5px; line-height:1.5;">
+              Apple completely blocks Web Bluetooth across <strong>all iPhone &amp; iPad browsers</strong> (Safari, Chrome, Edge, Brave, Firefox), and the Mini Evo's USB-C port is charging-only. <strong>Direct browser-to-camera printing only works on Android or Mac / Windows / Linux (Chrome, Edge, Brave).</strong>
+            </div>
+            <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(240,104,104,0.32); font-size:12px; color:var(--text-main);">
+              <strong>How you CAN still use this studio on iPhone:</strong><br />
+              1️⃣ <strong>Edit Here + Print in Official App:</strong> Style with the 10×10 dials, collages &amp; QR codes here → tap <strong>⬇ Save 600×800 JPG</strong> to Photos → print via Fujifilm's <em>instax mini Evo</em> iOS app.<br />
+              2️⃣ <strong>2× Sharper microSD Card Print (<code>1600×600</code>):</strong> Export <code>DCIM/100_FUJI.zip</code> in <strong>💾 Full-Res SD</strong> to a USB-C microSD reader &amp; pull the camera lever.<br />
+              3️⃣ <strong>At-Home Mac/PC Bridge:</strong> Run <code>Start-Mini-Evo-iPhone-Bridge</code> on a computer so your computer relays the Bluetooth connection.
+            </div>
           </div>
         `;
+        updateConnectionBadges();
       } else {
         banner.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <div>
-              <strong style="color:var(--copper-bright);">⚠️ Web Bluetooth is disabled in Safari / Firefox.</strong>
-              Open in <strong>Chrome, Edge, or Brave</strong> for direct Bluetooth, run <code>Start-Mini-Evo-iPhone-Bridge</code> for Safari printing, use <strong>💾 Full-Res SD</strong>, or test right now with <strong>🧪 Virtual Simulator</strong>.
+              <strong style="color:#ffb0b0;">🚫 Web Bluetooth is not supported in Desktop Safari / Firefox.</strong>
+              Open this page in <strong>Google Chrome, Microsoft Edge, or Brave</strong> (macOS, Windows, Linux, or Android) for direct Bluetooth printing, or use <strong>💾 Full-Res SD</strong>.
             </div>
             <button type="button" onclick="this.closest('#iosCapabilityBanner').style.display='none'" style="padding:4px 8px; font-size:11px;">✕</button>
           </div>
