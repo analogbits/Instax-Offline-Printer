@@ -1,4 +1,4 @@
-const CACHE_NAME = "instax-mini-evo-offline-v1.0.0";
+const CACHE_NAME = "instax-mini-evo-offline-v2.2.0";
 const ASSETS = [
   "./",
   "./index.html",

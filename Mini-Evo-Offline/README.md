@@ -9,6 +9,9 @@
 📱 **Download Native Android APK (Zero Computer Needed):**
 👉 Grab **`Mini-Evo-Offline-Android.apk`** from [**Releases**](https://github.com/analogbits/Instax-Offline-Printer/releases) or the latest [**GitHub Actions Build Artifact**](https://github.com/analogbits/Instax-Offline-Printer/actions) to connect **directly from your Android phone to your camera** over Bluetooth LE 5.2 or Mini Evo 2 peer-to-peer Wi-Fi!
 
+📖 **New to Pairing a Mini Evo or Mini Evo 2?**
+👉 **[Read the Complete Step-by-Step Camera Setup, Pairing, Full-Res microSD & Troubleshooting Guide (`GUIDE.md`)](./GUIDE.md)** *(also built directly into the app via the top-right **`❓ Guide`** button for 100% offline field reference!)*
+
 ---
 
 ## ✨ Why a Dedicated Suite for Mini Evo & Mini Evo 2?

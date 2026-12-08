@@ -501,6 +501,56 @@
       border-color: var(--danger);
       color: #ffd6d6;
     }
+
+    /* Offline In-App Camera Guide Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(8, 9, 12, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg-panel);
+      border: 1px solid var(--copper);
+      border-radius: 18px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 84vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+
+    .modal-sheet h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--copper-bright);
+    }
+
+    .guide-step {
+      background: #14161c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .guide-step strong {
+      color: var(--copper-bright);
+    }
   </style>
 </head>
 <body>
@@ -514,6 +564,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button id="btnOpenGuide" type="button" onclick="document.getElementById('guideModal').classList.add('open')" title="Offline Camera Setup Guide" style="padding:6px 10px; font-size:12px;">❓ Guide</button>
         <span id="connStatusPill" class="status-pill">○ Offline</span>
         <button id="btnQuickConnect" class="btn-copper" type="button">Connect</button>
       </div>
@@ -1002,6 +1053,43 @@ Ready — exports strict Baseline sRGB JPEG with FUJIFILM EXIF tags for DCIM/100
       <span>Connect/Probe</span>
     </button>
   </nav>
+
+  <div id="guideModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-sheet" role="dialog" aria-labelledby="guideTitle">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 id="guideTitle" style="margin:0;">📖 Mini Evo &amp; Mini Evo 2 Offline Guide</h2>
+        <button type="button" onclick="document.getElementById('guideModal').classList.remove('open')" style="padding:5px 10px;">✕ Close</button>
+      </div>
+
+      <div class="guide-step">
+        <strong>1. Prepare the Camera (1-to-1 Pairing Lock)</strong><br />
+        • Close the official Fujifilm app (or turn off Bluetooth on any previously paired phone).<br />
+        • If switching phones, run <code>MENU → BLUETOOTH SETTINGS → DELETE PAIRING REG.</code> on the camera.<br />
+        • Open <code>MENU → BLUETOOTH SETTINGS → PAIRING REGISTRATION</code> so the camera broadcasts <code>INSTAX-XXXXXXXX</code>.<br />
+        • <em>iPhone Note:</em> Do <strong>not</strong> pair inside iOS <code>Settings → Bluetooth</code> first—always connect from inside this app / Bluefy!
+      </div>
+
+      <div class="guide-step">
+        <strong>2. Connect Direct Phone → Camera</strong><br />
+        • <strong>Android:</strong> Use the native <code>.apk</code> (<em>Native Phone BLE 5.2</em>) or Chrome/Edge (<em>Web Bluetooth</em>) and tap <strong>Connect</strong>.<br />
+        • <strong>iPhone:</strong> Use the native iOS build, the free <strong>Bluefy</strong> Web BLE browser (zero computer), or <code>instax_evo.py --serve</code> in Safari.<br />
+        • Confirm any numeric code shown on the camera LCD, then <strong>exit the camera's Settings menu back to the main shooting screen</strong> (staying inside menus causes <code>CAMERA_BUSY</code>!).
+      </div>
+
+      <div class="guide-step">
+        <strong>3. Wireless Print (600×800) vs. 2× Sharper microSD Print (1600×600 Dots)</strong><br />
+        • <strong>Wireless BLE:</strong> Style with the <strong>10×10 Expression Dials</strong>, optionally verify with <strong>🧪 0-Film Dry Run</strong> (0 sheets used!), then tap <strong>🖨️ Pull Lever to Print</strong>.<br />
+        • <strong>Full-Res microSD Mode:</strong> Open <strong>💾 Full-Res SD</strong> → export <code>DCIM/100_FUJI.zip</code> (strict Baseline <code>SOF0</code> sRGB + <code>FUJIFILM</code> EXIF) → extract to microSD root → open <strong>Playback (▶)</strong> on camera and pull the physical print lever for <strong>1600 × 600 dots</strong> optical sharpness!
+      </div>
+
+      <div class="guide-step" style="margin-bottom:0;">
+        <strong>4. Quick Troubleshooting</strong><br />
+        • <code>SECURITY_CODE_ERROR (132)</code>: Run <code>DELETE PAIRING REG.</code> on camera and reconnect in <code>PAIRING REGISTRATION</code>.<br />
+        • <code>CAMERA_BUSY (2)</code>: Press <code>BACK</code> / half-press shutter on camera to exit LCD menus.<br />
+        • <strong>USB-C Cable Note:</strong> The camera's USB-C port is wired for <em>charging only</em> (no USB data). Charge above 20% before printing.
+      </div>
+    </div>
+  </div>
 
   <div id="toastBanner" class="toast" role="status" aria-live="polite"></div>
 

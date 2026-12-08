@@ -152,7 +152,7 @@ Dedicated offline suite for **Fujifilm Instax SHARE SP-1, SP-2 (`600 × 800`)**,
 ---
 
 ### 📷 8. Hybrid Camera Suite (`Mini-Evo-Offline/` — Instax Mini Evo & Mini Evo 2)
-Dedicated mobile, web/PWA, and CLI offline suite for **Fujifilm Instax Mini Evo (`BO-19`)** and **Instax Mini Evo 2 (`FI039`)** hybrid digital/instant cameras ([`Mini-Evo-Offline/README.md`](Mini-Evo-Offline/README.md)):
+Dedicated mobile, web/PWA, and CLI offline suite for **Fujifilm Instax Mini Evo (`BO-19`)** and **Instax Mini Evo 2 (`FI039`)** hybrid digital/instant cameras ([`Mini-Evo-Offline/README.md`](Mini-Evo-Offline/README.md) • **[Step-by-Step Camera Guide (`Mini-Evo-Offline/GUIDE.md`)](Mini-Evo-Offline/GUIDE.md)**):
 * **Direct Phone → Camera Mobile Transports:** Native Capacitor Android APK (`Mini-Evo-Offline-Android.apk` built automatically via GitHub Actions) and iOS `CoreBluetooth` + `EvoWifiBridge` Xcode project (`Mini-Evo-Offline/scripts/setup-ios.sh`), plus zero-install Web Bluetooth (`Mini-Evo-Offline/www/index.html`) and Local LAN Bridge (`Mini-Evo-Offline/cli/instax_evo.py --serve`).
 * **Pairing Registration Handshake (`BLE_CONNECT 0x01, 0x03`):** Supports Android OS BLE bonding (`createBond`), persistent 4-byte client registration tokens, camera LCD pairing PINs, and `SECURITY_CODE_ERROR (132)` diagnostics.
 * **10 × 10 Evo Expression Dials & Remote Shutter (`SID 0x8A`):** All 100 combinations of 10 Lens Dial effects × 10 Film Dial emulsions, Mini Evo 2 *Expanded View*, Multi-Photo Collages, Offline QR Stamps, Live View remote shutter (`0x8A, 0x10`), and Post-View Print (`0x8A, 0x30`).
