@@ -1,0 +1,103 @@
+# 📸 Instax Mini Evo & Mini Evo 2 — 100% Offline Studio Suite
+
+**Direct Phone → Camera Offline Printing, Remote Shutter, Full-Res `1600 × 600` microSD DCF Exporter & BLE/Wi-Fi Protocol Probe**
+
+🚀 **Try the Mobile/Desktop Offline PWA Studio right now in your browser:**
+👉 **[Launch Mini Evo Offline Studio (`analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/`)](https://analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/www/index.html)**
+*(Includes a built-in **Virtual Mini Evo / Mini Evo 2 Hardware Simulator** so you can test the 10×10 dials, print lever, pairing handshake, and remote shutter immediately with zero hardware!)*
+
+📱 **Download Native Android APK (Zero Computer Needed):**
+👉 Grab **`Mini-Evo-Offline-Android.apk`** from [**Releases**](https://github.com/analogbits/Instax-Offline-Printer/releases) or the latest [**GitHub Actions Build Artifact**](https://github.com/analogbits/Instax-Offline-Printer/actions) to connect **directly from your Android phone to your camera** over Bluetooth LE 5.2 or Mini Evo 2 peer-to-peer Wi-Fi!
+
+---
+
+## ✨ Why a Dedicated Suite for Mini Evo & Mini Evo 2?
+
+While standalone *Instax Link* printers accept open, unauthenticated Bluetooth connections, Fujifilm's hybrid rangefinder cameras—the **Instax Mini Evo (`BO-19`)** and **Instax Mini Evo 2 (`FI039`)**—introduce camera-specific capabilities and transport requirements:
+
+1. **Direct Phone → Camera Native Transports (No Cloud, No Computer in Between):**
+   * **Native Mobile BLE 5.2 (`@capacitor-community/bluetooth-le`):** Speaks directly to `CoreBluetooth` on iOS and `BluetoothGatt` on Android, including OS-level BLE bonding (`createBond`) and `BLE_CONNECT (0x01, 0x03)` **Pairing Registration** token/PIN persistence.
+   * **Native Mini Evo 2 Direct Wi-Fi Plugin (`EvoWifiBridge`):** Programmatically joins `INSTAX-XXXXXXXX` 2.4 GHz peer-to-peer camera hotspots (`WifiNetworkSpecifier` on Android 10+, `NEHotspotConfiguration` on iOS) and streams framed packets over a raw TCP socket without dropping cellular data.
+   * **Zero-Install Web Bluetooth Fallback:** Works directly inside Android Chrome/Edge/Brave, Desktop Chrome/Edge, and iOS Bluefy.
+2. **🎛️ 10 × 10 Evo Expression Dials (All 100 Combinations Offline):**
+   * **10 Lens Effects:** *Normal, Vignette, Soft Focus, Tilt Blur, Fisheye, Color Shift, Light Leak, Mirror, Double Exposure, Half-Frame* (+ Mini Evo 2 *Expanded View* framing).
+   * **10 Film Effects:** *Normal, Vivid, Pale, Canvas Weave, Monochrome, Sepia, Yellow, Red, Blue, Retro 70s* (+ `instax-Rich` `0x00` vs `instax-Natural` `0x08` 3D-LUT hardware print mode).
+3. **📸 Hybrid Remote Shutter & Live View (`SID 0x8A`):**
+   * Trigger the physical camera shutter remotely (`LIVE_VIEW_TAKE_PICTURE 0x8A, 0x10`) with 2s / 5s / 10s self-timers, flash mode control, and 1-tap **Post-View Print** (`0x8A, 0x30`).
+4. **💾 Full-Resolution `1600 × 600` Hardware Print (microSD DCF Exporter):**
+   * Printing over Bluetooth caps exposure density at `800 × 600 dots`, whereas printing from the camera's **microSD slot** unlocks the full **`1600 × 600 dots`** optical print head!
+   * Exports strict **Baseline DCT (`SOF0`) sRGB JPEGs** (`1920 × 2560` for Mini Evo 1; `1920 × 2560` or `3072 × 4096` 12.8 MP for Mini Evo 2) injected with authentic `FUJIFILM INSTAX mini Evo` EXIF metadata—either as individual `DSCF0001.JPG` files or a ready-to-unzip **`DCIM/100_FUJI/DSCF0001.JPG`** `.zip` bundle!
+5. **🔬 Built-In Live BLE/Wi-Fi Protocol Probe:**
+   * Enumerates all GATT services & characteristics on physical cameras, logs raw hex `Ab`/`aB` packets, sends custom framed commands with automatic checksums, and exports 1-tap JSON diagnostics—plus **🧪 0-Film Dry Run** mode (`0x10, 0x03`) so testing never wastes a single sheet of film.
+
+---
+
+## 🚀 Quick Start by Platform (Phone → Camera Directly)
+
+### 🤖 1. Android Phone → Camera (Direct, Zero Computer)
+* **Option A — Native Android App (`.apk`, Recommended):**
+  1. Download `Mini-Evo-Offline-Android.apk` from [Releases](https://github.com/analogbits/Instax-Offline-Printer/releases) (or GitHub Actions artifacts) and install it on your phone.
+  2. On your Mini Evo / Mini Evo 2, open `MENU → BLUETOOTH SETTINGS → PAIRING REGISTRATION` (delete any old phone registration if switching phones, and close the official Fujifilm app so it doesn't hold the 1-to-1 lock).
+  3. Open **Mini Evo Offline**, go to **🔬 Connect/Probe**, enter the camera's pairing PIN if prompted, and tap **Connect**.
+* **Option B — Zero-Install Browser:**
+  * Open `https://analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/www/index.html` in **Android Chrome, Edge, or Brave**, select **🌐 Web Bluetooth**, and tap **Connect**.
+
+### 🍎 2. iPhone / iPad → Camera
+* **Option A — Native iOS App (Xcode / CoreBluetooth):**
+  * On macOS with Xcode & CocoaPods installed, run `cd Mini-Evo-Offline && ./scripts/setup-ios.sh && npx cap open ios` to install the native `CoreBluetooth` + `EvoWifiBridge` app directly onto your iPhone.
+* **Option B — Zero Computer on the Go (Bluefy Web BLE):**
+  * Open `https://analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/www/index.html` inside the free [Bluefy – Web BLE Browser](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055) on iOS and connect via **🌐 Web Bluetooth**.
+* **Option C — Regular iPhone Safari at Home (Local Bridge):**
+  * Run `python3 Mini-Evo-Offline/cli/instax_evo.py --serve` on a Mac/Windows/Linux machine on your Wi-Fi and open the displayed `http://192.168.x.x:8766` link in regular iPhone Safari.
+
+### 💻 3. Command-Line Engine & Virtual Hardware Simulator (`cli/`)
+
+Requires Python 3.9+ and Pillow (`pip install pillow bleak`):
+
+```bash
+# Query camera model, firmware, battery %, and remaining film (test offline with --simulator!)
+python3 cli/instax_evo.py --simulator status
+
+# 0-Film Dry Run print (streams 100% of JPEG chunks and cancels cleanly before exposure)
+python3 cli/instax_evo.py --simulator print photo.jpg --dry-run --film vivid --caption "Tokyo '26"
+
+# Real BLE Direct Print to physical camera (with optional PAIRING REGISTRATION PIN)
+python3 cli/instax_evo.py --pin 1234 print photo.jpg --natural
+
+# Trigger Remote Shutter + Instant Post-View Print
+python3 cli/instax_evo.py shutter --flash 1 --post-print
+
+# Export Full-Resolution (1600x600 hardware print) microSD DCIM/100_FUJI ZIP archive
+python3 cli/instax_evo.py sd-export photo.jpg --profile evo2_13mp --number 1 --zip --out ./tmp
+```
+
+---
+
+## 🧪 Running the Automated Test Suite
+
+```bash
+npm install
+npm test
+```
+
+Verifies:
+* `0x41 0x62` (`Ab`) / `0x61 0x42` (`aB`) binary packet framing, MTU fragmentation/reassembly, and modulo-256 checksums
+* `BLE_CONNECT (0x01, 0x03)` Pairing Registration handshake and `SECURITY_CODE_ERROR (132)` rejection on invalid PINs
+* Chunked `600 × 800` JPEG Direct Print & `0-Film Dry Run` over both in-memory ASIC simulation and real TCP sockets
+* Remote Shutter (`0x8A, 0x10`) and Post-View Print (`0x8A, 0x30`) film counter state transitions
+* Strict Baseline DCT (`SOF0`) sRGB JPEG encoding, `FUJIFILM` EXIF `APP1` header injection, `DCIM/100_FUJI/DSCFxxxx.JPG` ZIP generation, offline QR matrix rendering, and 100% HTML DOM ID parity
+
+---
+
+## 📖 Architecture & Protocol Specifications
+
+* 👉 **[Full Mini Evo & Mini Evo 2 Protocol Reference (`PROTOCOL.md`)](./PROTOCOL.md)**
+* 👉 **[Main Instax Offline Printer Suite (`../README.md`)](../README.md)**
+* 👉 **[Contributing Guide (`../CONTRIBUTING.md`)](../CONTRIBUTING.md)**
+* 👉 **[Security Policy (`../SECURITY.md`)](../SECURITY.md)**
+
+---
+
+## 📄 License
+
+Released under the [MIT License](../LICENSE). *Instax*, *Mini Evo*, and *Fujifilm* are trademarks of FUJIFILM Corporation; this project is an independent, community-built offline interoperability tool.

@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#16171b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Mini Evo Offline Studio — Direct Print, Remote Shutter &amp; Full-Res SD</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg-base: #101114;
+      --bg-panel: #181a20;
+      --bg-card: #20232b;
+      --bg-input: #13151a;
+      --copper: #d89166;
+      --copper-bright: #eab08c;
+      --copper-dark: #945836;
+      --silver: #d4d8e0;
+      --text-main: #f3f1ed;
+      --text-muted: #9ba0ad;
+      --border: #2e323d;
+      --green: #4ce096;
+      --danger: #f06868;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #22252e 0%, var(--bg-base) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(74px + var(--safe-bottom));
+    }
+
+    /* Top Brushed Copper/Obsidian Rangefinder Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, rgba(26, 28, 34, 0.96), rgba(19, 20, 25, 0.95));
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--copper);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #252831;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .status-pill.connected {
+      color: #102419;
+      background: var(--green);
+      border-color: #6df2ae;
+    }
+
+    .sub-telemetry {
+      max-width: 1080px;
+      margin: 6px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .film-leds {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .film-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2c303a;
+      border: 1px solid #3c404d;
+    }
+
+    .film-led.lit {
+      background: var(--green);
+      border-color: #87f9bf;
+      box-shadow: 0 0 6px rgba(76, 224, 150, 0.75);
+    }
+
+    /* Buttons & Inputs */
+    button, .btn-file {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 8px 13px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-copper {
+      background: linear-gradient(135deg, var(--copper) 0%, var(--copper-dark) 100%);
+      color: #16110d;
+      border-color: var(--copper-bright);
+      font-weight: 700;
+    }
+
+    .btn-lever {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #eab08c 0%, #c87b4f 50%, #995530 100%);
+      color: #15100c;
+      border: 1px solid #f4c8ab;
+      box-shadow: 0 6px 18px rgba(216, 145, 102, 0.28);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-lever.pulling {
+      transform: translateX(6px) rotate(1.2deg) scale(0.98);
+    }
+
+    select, input[type="text"], input[type="number"], input[type="password"] {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--copper);
+    }
+
+    /* Main Container & Tabs */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 840px) {
+      .studio-grid {
+        grid-template-columns: 380px 1fr;
+        align-items: start;
+      }
+    }
+
+    /* Canvas Stage */
+    .canvas-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      border: 2px solid #2e313a;
+      touch-action: none;
+    }
+
+    #studioCanvas {
+      display: block;
+      width: 100%;
+      max-width: 310px;
+      height: auto;
+      aspect-ratio: 3 / 4;
+      cursor: grab;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #studioCanvas.ejecting {
+      transform: translateY(-24px) scale(0.97);
+    }
+
+    .dial-readout {
+      margin-top: 8px;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--copper-bright);
+      letter-spacing: 0.7px;
+    }
+
+    /* Knurled Horizontal Dial Chip Strips */
+    .dial-strip-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--silver);
+      margin: 10px 0 6px;
+    }
+
+    .chip-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+    }
+
+    .dial-chip {
+      flex: 0 0 auto;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #15171c;
+      border: 1px solid #303440;
+      color: var(--text-muted);
+    }
+
+    .dial-chip.active {
+      background: linear-gradient(135deg, var(--copper) 0%, var(--copper-dark) 100%);
+      color: #16100b;
+      border-color: var(--copper-bright);
+      font-weight: 700;
+    }
+
+    /* Cards & Accordions */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: var(--copper-bright);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.card {
+      padding: 11px 14px;
+    }
+
+    details.card summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--silver);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.card summary::after {
+      content: "▾";
+      color: var(--copper);
+    }
+
+    details[open].card summary {
+      margin-bottom: 12px;
+      color: var(--copper-bright);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-main);
+      margin: 8px 0;
+      cursor: pointer;
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 99px;
+      background: #111318;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--copper), var(--green));
+      transition: width 0.15s ease;
+    }
+
+    .progress-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Console & Hex Packet Probe */
+    .mono-box {
+      background: #0c0d10;
+      border: 1px solid #292d36;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 11px;
+      max-height: 220px;
+      overflow-y: auto;
+      color: #c7ccd8;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .log-line.success { color: var(--green); }
+    .log-line.warn { color: #f2c068; }
+    .log-line.error { color: var(--danger); }
+    .pkt-row.tx { color: #e5a97c; }
+    .pkt-row.rx { color: #7ce5b2; }
+
+    /* Bottom Mobile Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(18, 20, 25, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .nav-tab {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .nav-tab .ico {
+      font-size: 18px;
+    }
+
+    .nav-tab.active {
+      color: var(--copper-bright);
+      background: rgba(216, 145, 102, 0.08);
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(78px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #232730;
+      color: var(--text-main);
+      border: 1px solid var(--copper);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      border-color: var(--danger);
+      color: #ffd6d6;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-row">
+      <div class="brand">
+        <img src="./icon.svg" alt="Mini Evo" class="brand-icon" />
+        <div>
+          <div class="brand-title">Mini Evo Offline Studio</div>
+          <div class="brand-sub">Mini Evo &amp; Mini Evo 2 • 100% Offline</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="connStatusPill" class="status-pill">○ Offline</span>
+        <button id="btnQuickConnect" class="btn-copper" type="button">Connect</button>
+      </div>
+    </div>
+    <div class="sub-telemetry">
+      <span id="connDetailBar">No camera connected — tap Connect or test with Virtual Mini Evo 2</span>
+      <span class="film-leds" id="filmLedStrip" title="10-Sheet Film Counter"></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: DIRECT PRINT & 10x10 DIAL STUDIO -->
+    <section id="tab-studio" class="tab-panel active">
+      <div class="studio-grid">
+        <!-- Left/Top Column: Live 3:4 Mini Preview & Print Lever -->
+        <div class="canvas-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+            <label class="btn-file btn-copper" style="display:inline-block;">
+              📷 Pick Photo(s)
+              <input id="inpPhotoFiles" type="file" accept="image/*" multiple style="display:none;" />
+            </label>
+            <span id="photoCountBadge" style="font-size:11.5px; color:var(--text-muted);">Rangefinder demo scene</span>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="studioCanvas" width="600" height="800"></canvas>
+          </div>
+          <div id="activeDialCombo" class="dial-readout">LENS NRM × FILM STD</div>
+          <div style="font-size:11px; color:var(--text-muted); margin:4px 0 12px;">
+            Drag on canvas to pan photo, sticker, or caption
+          </div>
+
+          <button id="btnPrintLever" class="btn-lever" type="button">
+            🖨️ Pull Lever to Print (600×800)
+          </button>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px;">
+            <label class="chk-row" style="margin:0;">
+              <input id="chkDryRun" type="checkbox" />
+              <span>🧪 0-Film Dry Run</span>
+            </label>
+            <button id="btnDownload600" type="button" style="font-size:12px; padding:6px 10px;">
+              ⬇ Save 600×800 JPG
+            </button>
+          </div>
+
+          <div id="printProgressWrap" class="progress-wrap">
+            <div class="progress-track">
+              <div id="printProgressBar" class="progress-fill"></div>
+            </div>
+            <div id="printProgressText" class="progress-label">Ready</div>
+          </div>
+        </div>
+
+        <!-- Right/Bottom Column: 10x10 Evo Dials, Collages, Frames, QR -->
+        <div>
+          <div class="card">
+            <h3>
+              <span>🎛️ 10 × 10 Evo Expression Dials (100 Styles)</span>
+              <span style="display:flex; gap:6px;">
+                <button id="btnRandom100" type="button" style="padding:5px 9px; font-size:11.5px;">🎲 1/100</button>
+                <button id="btnResetAll" type="button" style="padding:5px 9px; font-size:11.5px;">↺ Reset</button>
+              </span>
+            </h3>
+
+            <div class="dial-strip-label">
+              <span>🔭 Lens Dial (10 Optical FX)</span>
+            </div>
+            <div id="lensQuickChips" class="chip-scroll"></div>
+
+            <div class="dial-strip-label">
+              <span>🎞️ Film Dial (10 Emulsions)</span>
+            </div>
+            <div id="filmQuickChips" class="chip-scroll"></div>
+
+            <div class="row-2" style="margin-top:10px;">
+              <div class="field" style="margin:0;">
+                <label for="selLensEffect">Lens Effect</label>
+                <select id="selLensEffect"></select>
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="selFilmEffect">Film Effect</label>
+                <select id="selFilmEffect"></select>
+              </div>
+            </div>
+
+            <div class="row-2" style="margin-top:10px; margin-bottom:0;">
+              <div class="field" style="margin:0;">
+                <label for="selPrintLut">Hardware Color Profile</label>
+                <select id="selPrintLut">
+                  <option value="rich">instax-Rich (Vibrant Pop • 0x00)</option>
+                  <option value="natural">instax-Natural (3D-LUT • 0x08)</option>
+                </select>
+              </div>
+              <div style="display:flex; align-items:end;">
+                <label class="chk-row" style="margin-bottom:6px;">
+                  <input id="chkExpandedView" type="checkbox" />
+                  <span>Evo 2 Expanded View</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <details class="card" open>
+            <summary>🖼️ Multi-Photo Collage &amp; Framing</summary>
+            <div class="row-2">
+              <div class="field">
+                <label for="selCollage">Collage Layout (1–9 Photos)</label>
+                <select id="selCollage"></select>
+              </div>
+              <div class="field">
+                <label for="rngCollageGap">Matte Gap Spacing</label>
+                <input id="rngCollageGap" type="range" min="0" max="28" value="10" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="rngZoom">Zoom Scale</label>
+                <input id="rngZoom" type="range" min="0.5" max="2.5" step="0.02" value="1" />
+              </div>
+              <div style="display:flex; gap:8px; align-items:end; padding-bottom:10px;">
+                <button id="btnRotate90" type="button" style="flex:1;">↻ Rotate 90°</button>
+                <button id="btnFitToggle" type="button" style="flex:1;">Mode: Fill (Cover)</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="card">
+            <summary>✨ Frames, Stickers, Banner, Date &amp; QR Stamp</summary>
+            <div class="row-2">
+              <div class="field">
+                <label for="selFrameStyle">Decorative Film Frame</label>
+                <select id="selFrameStyle"></select>
+              </div>
+              <div style="display:flex; align-items:end; padding-bottom:10px;">
+                <label class="chk-row" style="margin:0;">
+                  <input id="chkDateStamp" type="checkbox" />
+                  <span>LED Date Stamp ('YY MM DD)</span>
+                </label>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="selSticker">Sticker / Doodle Overlay</label>
+                <select id="selSticker"></select>
+              </div>
+              <div class="field">
+                <label for="rngStickerScale">Sticker Size</label>
+                <input id="rngStickerScale" type="range" min="0.5" max="2.2" step="0.05" value="1" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="inpCaption">Custom Banner / Chin Text</label>
+                <input id="inpCaption" type="text" placeholder="Tokyo '26 • Analog Memories" />
+              </div>
+              <div class="field">
+                <label for="selBannerStyle">Banner Style</label>
+                <select id="selBannerStyle">
+                  <option value="ribbon">Copper Pill Badge</option>
+                  <option value="tape">Masking Tape Strip</option>
+                  <option value="plain_chin">Minimal Chin Text</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2" style="margin-bottom:0;">
+              <div class="field" style="margin:0;">
+                <label for="inpQrText">Scannable QR Print (URL / Voice Link / Note)</label>
+                <input id="inpQrText" type="text" placeholder="https://..." />
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="selQrPos">QR Corner</label>
+                <select id="selQrPos">
+                  <option value="br">Bottom-Right</option>
+                  <option value="bl">Bottom-Left</option>
+                  <option value="tr">Top-Right</option>
+                  <option value="tl">Top-Left</option>
+                </select>
+              </div>
+            </div>
+          </details>
+
+          <details class="card">
+            <summary>🎚️ Fine Exposure &amp; Silver Grain</summary>
+            <div class="row-2">
+              <div class="field">
+                <label for="rngBrightness">Brightness</label>
+                <input id="rngBrightness" type="range" min="-40" max="40" value="0" />
+              </div>
+              <div class="field">
+                <label for="rngContrast">Contrast</label>
+                <input id="rngContrast" type="range" min="-40" max="40" value="0" />
+              </div>
+            </div>
+            <div class="row-2" style="margin-bottom:0;">
+              <div class="field" style="margin:0;">
+                <label for="rngSaturation">Saturation</label>
+                <input id="rngSaturation" type="range" min="-60" max="60" value="0" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="rngGrain">Silver Halide Grain</label>
+                <input id="rngGrain" type="range" min="0" max="45" value="12" />
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HYBRID REMOTE SHUTTER & LIVE VIEW -->
+    <section id="tab-shutter" class="tab-panel">
+      <div class="studio-grid">
+        <div class="canvas-card">
+          <h3 style="margin-top:0; color:var(--copper-bright);">📸 Remote Viewfinder &amp; Shutter</h3>
+          <div class="canvas-wrap">
+            <canvas id="liveViewCanvas" width="360" height="480" style="display:block; max-width:290px; width:100%; height:auto;"></canvas>
+          </div>
+          <div style="margin-top:12px; display:grid; gap:10px;">
+            <button id="btnRemoteShutter" class="btn-lever" type="button">📸 Fire Remote Shutter</button>
+            <div class="row-2" style="margin:0;">
+              <button id="btnLiveViewToggle" type="button">▶ Start Live View</button>
+              <button id="btnPostViewPrint" type="button">🖨️ Post-View Print</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>⚙️ Remote Shooting Settings (SID 0x8A)</h3>
+          <div class="row-2">
+            <div class="field">
+              <label for="selShutterTimer">Self-Timer Delay</label>
+              <select id="selShutterTimer">
+                <option value="0">Instant (0s)</option>
+                <option value="2">2-Second Timer</option>
+                <option value="5">5-Second Timer</option>
+                <option value="10">10-Second Group Timer</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="selFlashMode">Camera Flash Mode</label>
+              <select id="selFlashMode">
+                <option value="0">Auto Flash (0x00)</option>
+                <option value="1">Forced Flash (0x01)</option>
+                <option value="2">Suppressed Flash (0x02)</option>
+              </select>
+            </div>
+          </div>
+          <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5;">
+            Triggers Fujifilm hybrid camera commands <code>LIVE_VIEW_START (0x8A, 0x00)</code>,
+            <code>LIVE_VIEW_RECEIVE (0x8A, 0x01)</code>, <code>LIVE_VIEW_TAKE_PICTURE (0x8A, 0x10)</code>, and
+            <code>POST_VIEW_PRINT (0x8A, 0x30)</code> directly over Bluetooth LE. Make sure your Mini Evo / Mini Evo 2
+            is on the main shooting screen (not inside system settings menus).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FULL-RES 1600x600 MICROSD DCF EXPORTER -->
+    <section id="tab-sdcard" class="tab-panel">
+      <div class="card">
+        <h3>💾 Full-Resolution 1600 × 600 Hardware Print (microSD DCF Mode)</h3>
+        <p style="font-size:13px; color:var(--text-muted); line-height:1.55; margin-top:0;">
+          <strong>Pro Quality Tip:</strong> Wireless Bluetooth printing on the Mini Evo caps exposure density at
+          <strong>800 × 600 dots</strong>, whereas printing from the camera's <strong>microSD slot</strong> unlocks the
+          full <strong>1600 × 600 dots</strong> optical head resolution! This exporter renders your current studio
+          design (including all 10×10 dial effects, collages, frames &amp; QR codes) at native portrait camera dimensions
+          as a strict <strong>Baseline DCT (SOF0) sRGB JPEG</strong> with injected <code>FUJIFILM INSTAX mini Evo</code>
+          EXIF metadata.
+        </p>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="selDcfProfile">Target Camera DCF Profile</label>
+            <select id="selDcfProfile">
+              <option value="evo1">Instax Mini Evo (1920 × 2560 • Native 5MP DCF)</option>
+              <option value="evo2_compat">Instax Mini Evo 2 — Universal DCF (1920 × 2560)</option>
+              <option value="evo2_13mp">Instax Mini Evo 2 — Full 12.8MP Sensor (3072 × 4096)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inpDcfNumber">DCF Frame Number (DSCFxxxx.JPG)</label>
+            <input id="inpDcfNumber" type="number" min="1" max="9999" value="1" />
+          </div>
+        </div>
+
+        <div class="row-2" style="margin-top:8px;">
+          <button id="btnExportDcfJpg" class="btn-copper" type="button" style="padding:12px;">
+            ⬇ Export DSCFxxxx.JPG
+          </button>
+          <button id="btnExportDcfZip" type="button" style="padding:12px;">
+            📦 Export Ready-to-Unzip DCIM/100_FUJI.zip
+          </button>
+        </div>
+
+        <div id="dcfExportStatus" class="mono-box" style="margin-top:10px; max-height:90px;">
+Ready — exports strict Baseline sRGB JPEG with FUJIFILM EXIF tags for DCIM/100_FUJI/.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CONNECTION, PAIRING REGISTRATION & BLE/WI-FI PROTOCOL PROBE -->
+    <section id="tab-probe" class="tab-panel">
+      <div class="studio-grid">
+        <div class="card">
+          <h3>🔗 Direct Phone → Camera Connection &amp; Pairing</h3>
+
+          <div class="field">
+            <label for="selTransport">Direct Transport Engine</label>
+            <select id="selTransport">
+              <option value="capacitor-ble">📱 Native Phone BLE 5.2 (iOS CoreBluetooth / Android BLE)</option>
+              <option value="capacitor-wifi">📶 Mini Evo 2 Direct Wi-Fi Hotspot (Peer-to-Peer TCP)</option>
+              <option value="web-ble">🌐 Web Bluetooth (Android Chrome/Edge • Desktop • iOS Bluefy)</option>
+              <option value="http-bridge">🏠 Local CLI Wi-Fi Bridge (http://127.0.0.1:8766)</option>
+              <option value="virtual-evo">🧪 Virtual Mini Evo / Mini Evo 2 Hardware Simulator</option>
+            </select>
+          </div>
+
+          <div id="simConfigBox" class="card" style="background:#14161c; padding:10px; display:none;">
+            <div class="row-2" style="margin:0;">
+              <div class="field" style="margin:0;">
+                <label for="selSimModel">Simulated Camera ASIC</label>
+                <select id="selSimModel">
+                  <option value="FI039">Instax Mini Evo 2 (FI039 • FW 0200)</option>
+                  <option value="BO-19">Instax Mini Evo 1 (BO-19 • FW 0104)</option>
+                </select>
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="inpSimExpectedPin">Sim Required PIN (optional)</label>
+                <input id="inpSimExpectedPin" type="text" placeholder="Blank = open, e.g. 1234" />
+              </div>
+            </div>
+          </div>
+
+          <div id="wifiConfigBox" class="card" style="background:#14161c; padding:10px; display:none;">
+            <div class="row-2">
+              <div class="field" style="margin:0;">
+                <label for="inpWifiSsid">Camera Wi-Fi SSID</label>
+                <input id="inpWifiSsid" type="text" placeholder="INSTAX-26904418" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="inpWifiPass">Wi-Fi Password</label>
+                <input id="inpWifiPass" type="password" placeholder="11111111" />
+              </div>
+            </div>
+            <div class="row-2" style="margin:0;">
+              <div class="field" style="margin:0;">
+                <label for="inpWifiHost">Camera Gateway IP</label>
+                <input id="inpWifiHost" type="text" value="192.168.0.251" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="inpWifiPort">TCP Port</label>
+                <input id="inpWifiPort" type="number" value="8080" />
+              </div>
+            </div>
+          </div>
+
+          <div id="bridgeConfigBox" class="card" style="background:#14161c; padding:10px; display:none;">
+            <div class="field" style="margin:0;">
+              <label for="inpBridgeUrl">Local Bridge URL (cli/instax_evo.py --serve)</label>
+              <input id="inpBridgeUrl" type="text" value="http://127.0.0.1:8766" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="inpNamePrefix">BLE Advertisement Prefix</label>
+              <input id="inpNamePrefix" type="text" value="INSTAX" />
+            </div>
+            <div class="field">
+              <label for="selAuthMode">BLE_CONNECT (0x01,0x03) Mode</label>
+              <select id="selAuthMode">
+                <option value="token">Persistent Token + PIN</option>
+                <option value="pin">ASCII Camera PIN</option>
+                <option value="empty">Zeroed 4-Byte Handshake</option>
+                <option value="raw">Custom Raw Hex Payload</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="inpPairingPin">Camera Pairing PIN (from LCD)</label>
+              <input id="inpPairingPin" type="text" placeholder="Optional 4/6-digit code" />
+            </div>
+            <div class="field">
+              <label for="inpClientToken">Persistent 4-Byte Client ID (Hex)</label>
+              <input id="inpClientToken" type="text" maxlength="8" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inpRawAuthHex">Custom Raw BLE_CONNECT Payload Hex (for mode=raw)</label>
+            <input id="inpRawAuthHex" type="text" placeholder="e.g. 45564F3200000001" />
+          </div>
+
+          <label class="chk-row">
+            <input id="chkSendBleConnect" type="checkbox" checked />
+            <span>Send <code>BLE_CONNECT (0x01, 0x03)</code> registration packet on connect</span>
+          </label>
+          <label class="chk-row">
+            <input id="chkRequestBond" type="checkbox" checked />
+            <span>Trigger Android OS BLE bond during <code>PAIRING REGISTRATION</code></span>
+          </label>
+          <label class="chk-row">
+            <input id="chkAcceptAllBle" type="checkbox" />
+            <span>Probe Mode: Show all nearby BLE devices (ignore <code>INSTAX</code> prefix)</span>
+          </label>
+
+          <details style="margin:10px 0;">
+            <summary style="cursor:pointer; font-size:12px; color:var(--copper);">Advanced GATT UUID Overrides</summary>
+            <div class="field" style="margin-top:8px;">
+              <label for="inpServiceUuid">Primary Print/Camera Service UUID</label>
+              <input id="inpServiceUuid" type="text" value="70954782-2d83-473d-9e5f-81e1d02d5273" />
+            </div>
+            <div class="field">
+              <label for="inpWriteUuid">Write Characteristic UUID</label>
+              <input id="inpWriteUuid" type="text" value="70954783-2d83-473d-9e5f-81e1d02d5273" />
+            </div>
+            <div class="field">
+              <label for="inpNotifyUuid">Notify Characteristic UUID</label>
+              <input id="inpNotifyUuid" type="text" value="70954784-2d83-473d-9e5f-81e1d02d5273" />
+            </div>
+          </details>
+
+          <button id="btnProbeConnect" class="btn-copper" type="button" style="width:100%; padding:11px;">
+            🔌 Connect / Disconnect Camera
+          </button>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>
+              <span>🔬 Live Protocol Probe &amp; Hex Console</span>
+              <span style="display:flex; gap:6px;">
+                <button id="btnPingStatus" type="button" style="font-size:11.5px; padding:5px 8px;">⚡ Ping</button>
+                <button id="btnPulseLed" type="button" style="font-size:11.5px; padding:5px 8px;">💡 LED</button>
+                <button id="btnExportProbeJson" type="button" style="font-size:11.5px; padding:5px 8px;">⬇ JSON</button>
+              </span>
+            </h3>
+
+            <div class="field">
+              <label>Send Arbitrary Framed Command (<code>0x41 0x62</code> + Auto-Checksum)</label>
+              <div style="display:grid; grid-template-columns:64px 64px 1fr auto; gap:6px;">
+                <input id="inpCustomFn" type="text" value="00" placeholder="Fn" title="Function byte (hex)" />
+                <input id="inpCustomOp" type="text" value="02" placeholder="Op" title="Operation byte (hex)" />
+                <input id="inpCustomPayload" type="text" value="00" placeholder="Payload hex" />
+                <button id="btnSendCustomCmd" type="button">Send</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Raw <code>Ab</code> / <code>aB</code> Hex Packet Trace</label>
+              <div id="packetHexLog" class="mono-box"></div>
+            </div>
+
+            <div class="field">
+              <label>Discovered BLE GATT Services &amp; Characteristics</label>
+              <div id="gattTreeView" class="mono-box" style="max-height:130px;"></div>
+            </div>
+
+            <div class="field" style="margin:0;">
+              <label>Session Activity Console</label>
+              <div id="consoleLog" class="mono-box" style="max-height:130px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Primary sections">
+    <button class="nav-tab active" data-tab="studio" type="button">
+      <span class="ico">🎨</span>
+      <span>Print Studio</span>
+    </button>
+    <button class="nav-tab" data-tab="shutter" type="button">
+      <span class="ico">📸</span>
+      <span>Shutter</span>
+    </button>
+    <button class="nav-tab" data-tab="sdcard" type="button">
+      <span class="ico">💾</span>
+      <span>Full-Res SD</span>
+    </button>
+    <button class="nav-tab" data-tab="probe" type="button">
+      <span class="ico">🔬</span>
+      <span>Connect/Probe</span>
+    </button>
+  </nav>
+
+  <div id="toastBanner" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/protocol.js"></script>
+  <script src="./js/dcf_exporter.js"></script>
+  <script src="./js/qr.js"></script>
+  <script src="./js/transports.js"></script>
+  <script src="./js/studio.js"></script>
+</body>
+</html>

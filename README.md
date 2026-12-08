@@ -2,17 +2,20 @@
 ### Universal 100% Offline Printing for macOS, Windows & Linux
 
 [![Try BLE Web App Online](https://img.shields.io/badge/BLE_Web_App-Mini_%7C_SQUARE_%7C_WIDE-3b82f6?style=for-the-badge&logo=googlechrome&logoColor=white)](https://analogbits.github.io/Instax-Offline-Printer/)
+[![Try Mini Evo Hybrid Studio](https://img.shields.io/badge/Hybrid_Studio-Mini_Evo_%26_Mini_Evo_2-d89166?style=for-the-badge&logo=android&logoColor=white)](https://analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/www/index.html)
 [![Try Legacy Wi-Fi Web App](https://img.shields.io/badge/Legacy_Web_App-SHARE_SP--1_%7C_SP--2_%7C_SP--3-10b981?style=for-the-badge&logo=wifi&logoColor=white)](https://analogbits.github.io/Instax-Offline-Printer/Legacy-Instax-Printer/Web-WiFi-Offline/LegacyInstaxPrinterWeb.html)
 [![Download Universal Offline Suite](https://img.shields.io/badge/Download-Universal_Offline_Suite_(.zip)-22c55e?style=for-the-badge&logo=github&logoColor=white)](https://github.com/analogbits/Instax-Offline-Printer/releases/latest)
 [![Software Documentation & Runbook](https://img.shields.io/badge/Documentation-Comprehensive_Runbook-8b5cf6?style=for-the-badge&logo=readthedocs&logoColor=white)](DOCUMENTATION.md)
 [![Code Walkthrough](https://img.shields.io/badge/Code_Walkthrough-Annotated_Guide-06b6d4?style=for-the-badge&logo=github&logoColor=white)](CODE_WALKTHROUGH.md)
 
-> 🚀 **Try either Web App right now in your browser (macOS, Windows, Linux, Android & iPhone/iPad):**  
+> 🚀 **Try any Web App right now in your browser (macOS, Windows, Linux, Android & iPhone/iPad):**  
 > - **🔵 [👉 Launch Web Bluetooth Printer (SQUARE Link • Link WIDE • Mini Link)](https://analogbits.github.io/Instax-Offline-Printer/)** *(Works natively in Chrome, Edge, Brave & Opera on Mac/Windows/Linux/Android — and on **iPhone / iPad** via the built-in **Local Wi-Fi Bluetooth Bridge** in regular Safari or the free **Bluefy** app!)*  
+> - **📷 [👉 Launch Hybrid Camera Offline Studio (Instax Mini Evo • Mini Evo 2)](https://analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/www/index.html)** *(Direct Phone → Camera Android APK, iOS CoreBluetooth project, 10×10 Expression Dials, Remote Shutter, Full-Res `1600 × 600` microSD DCF Exporter & Live BLE Protocol Probe!)*  
 > - **🎞️ [👉 Launch Legacy Wi-Fi Direct Web Printer (Instax SHARE SP-1 • SP-2 • SP-3)](https://analogbits.github.io/Instax-Offline-Printer/Legacy-Instax-Printer/Web-WiFi-Offline/LegacyInstaxPrinterWeb.html)** *(Works on Mac, Windows, Linux, Android & iOS)*
 
-A complete, self-contained suite of native standalone applications, Adobe Lightroom Classic & Linux Darktable plugins, command-line tools, and zero-install offline utilities for printing directly to:
+A complete, self-contained suite of native standalone applications, mobile apps, Adobe Lightroom Classic & Linux Darktable plugins, command-line tools, and zero-install offline utilities for printing directly to:
 * **Bluetooth Low Energy (BLE) Printers:** **Fujifilm Instax SQUARE Link**, **Instax Link WIDE / WIDE 2**, and **Instax Mini Link (1, 2, 3, & Link+)**
+* **Hybrid Digital/Instant Cameras:** **Fujifilm Instax Mini Evo (`BO-19`)** and **Instax Mini Evo 2 (`FI039`)** *(Direct BLE 5.2, Evo 2 Peer-to-Peer Wi-Fi, Remote Shutter & Full-Res `1600 × 600` microSD DCF)*
 * **Legacy Wi-Fi Direct Printers:** **Fujifilm Instax SHARE SP-1**, **SP-2**, and **SP-3 SQUARE** (`192.168.0.251:8080`)
 
 ---
@@ -145,6 +148,16 @@ Dedicated offline suite for **Fujifilm Instax SHARE SP-1, SP-2 (`600 × 800`)**,
 * **Honest Hardware LED Telemetry:** Displays unlit LEDs (`-- / 10 Film`) when offline and lights up exact green LEDs (`0–10` sheets remaining & `0–4` battery bars) once connected to your printer.
 * **Bit-Exact 90° Clockwise Scanline Planar RGB Encoding:** Verified `60,000`-byte planar R, G, B segment streaming (`24` segments / `1,440,000` bytes for SP-1/SP-2; `32` segments / `1,920,000` bytes for SP-3).
 * **Built-in Virtual SP Simulator (`127.0.0.1:18080`):** Test the entire suite, UI, collages, QR codes, and CLI without turning on a physical printer.
+
+---
+
+### 📷 8. Hybrid Camera Suite (`Mini-Evo-Offline/` — Instax Mini Evo & Mini Evo 2)
+Dedicated mobile, web/PWA, and CLI offline suite for **Fujifilm Instax Mini Evo (`BO-19`)** and **Instax Mini Evo 2 (`FI039`)** hybrid digital/instant cameras ([`Mini-Evo-Offline/README.md`](Mini-Evo-Offline/README.md)):
+* **Direct Phone → Camera Mobile Transports:** Native Capacitor Android APK (`Mini-Evo-Offline-Android.apk` built automatically via GitHub Actions) and iOS `CoreBluetooth` + `EvoWifiBridge` Xcode project (`Mini-Evo-Offline/scripts/setup-ios.sh`), plus zero-install Web Bluetooth (`Mini-Evo-Offline/www/index.html`) and Local LAN Bridge (`Mini-Evo-Offline/cli/instax_evo.py --serve`).
+* **Pairing Registration Handshake (`BLE_CONNECT 0x01, 0x03`):** Supports Android OS BLE bonding (`createBond`), persistent 4-byte client registration tokens, camera LCD pairing PINs, and `SECURITY_CODE_ERROR (132)` diagnostics.
+* **10 × 10 Evo Expression Dials & Remote Shutter (`SID 0x8A`):** All 100 combinations of 10 Lens Dial effects × 10 Film Dial emulsions, Mini Evo 2 *Expanded View*, Multi-Photo Collages, Offline QR Stamps, Live View remote shutter (`0x8A, 0x10`), and Post-View Print (`0x8A, 0x30`).
+* **Full-Resolution `1600 × 600` Hardware Print (microSD DCF Exporter):** Exports strict Baseline DCT (`SOF0`) sRGB JPEGs (`1920 × 2560` & `3072 × 4096` 12.8 MP) injected with `FUJIFILM` EXIF metadata as `DSCFxxxx.JPG` or ready-to-unzip `DCIM/100_FUJI/` archives for **2× sharper physical lever prints** than wireless `800 × 600` BLE.
+* **Live BLE/Wi-Fi Protocol Probe & Virtual Evo 2 Simulator:** Enumerates GATT services/characteristics, logs raw hex `Ab`/`aB` packets, exports 1-tap JSON diagnostics, and includes a built-in Virtual `BO-19` / `FI039` ASIC simulator.
 
 ---
 
@@ -308,6 +321,8 @@ Every application across the suite (Web Bluetooth, Web Wi-Fi Direct, native macO
 | **Instax Link WIDE** & **Link WIDE 2™** | Bluetooth LE (GATT) | `1260 × 840 px` | JPEG (`≤ 110 KB`, `1800 B` chunks) | 3:2 Landscape *(Firmware v0101+ required; v0100 has BLE buffer bug)* |
 | **Instax Mini Link 1 / 2** | Bluetooth LE (GATT) | `600 × 800 px` | JPEG (`≤ 60 KB`, `600 B` chunks) | 3:4 Portrait |
 | **Instax Mini Link 3** & **mini Link+™** | Bluetooth LE (GATT) | `600 × 800 px` | JPEG (`≤ 54 KB`, `600 B` chunks) | 3:4 Portrait |
+| **Instax Mini Evo (`BO-19`)** | BLE GATT + `0x01,0x03` Pairing / microSD DCF | `600 × 800 px` (BLE)<br>`1920 × 2560 px` (DCF) | Baseline JPEG (`900 B` chunks) / `DCIM/100_FUJI/DSCFxxxx.JPG` (`1600 × 600` dots) | 3:4 Portrait |
+| **Instax Mini Evo 2™ (`FI039`)** | BLE 5.2 + 2.4 GHz P2P Wi-Fi / microSD DCF | `600 × 800 px` (BLE)<br>`3072 × 4096 px` (DCF) | Baseline JPEG (`900 B` chunks) / `DCIM/100_FUJI/DSCFxxxx.JPG` (`1600 × 600` dots) | 3:4 Portrait |
 | **Instax SHARE SP-1 & SP-2** | Wi-Fi Direct (`192.168.0.251:8080`) | `600 × 800 px` | Planar RGB (`1,440 KB`, `24 × 60 KB` segments) | 3:4 Portrait |
 | **Instax SHARE SP-3 SQUARE** | Wi-Fi Direct (`192.168.0.251:8080`) | `800 × 800 px` | Planar RGB (`1,920 KB`, `32 × 60 KB` segments) | 1:1 Square |
 

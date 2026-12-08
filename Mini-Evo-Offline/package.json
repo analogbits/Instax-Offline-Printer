@@ -1,0 +1,37 @@
+{
+  "name": "instax-mini-evo-offline",
+  "version": "1.0.0",
+  "description": "100% Offline Mobile & Web Print Studio, Remote Shutter, Full-Res microSD DCF Exporter & BLE/Wi-Fi Protocol Probe for Fujifilm Instax Mini Evo & Mini Evo 2",
+  "main": "www/index.html",
+  "scripts": {
+    "sync": "cap sync",
+    "open:android": "cap open android",
+    "open:ios": "cap open ios",
+    "test:js": "node tests/test_protocol_js.mjs",
+    "test:py": "python3 tests/test_suite.py",
+    "test": "npm run test:js && npm run test:py"
+  },
+  "keywords": [
+    "instax",
+    "mini-evo",
+    "mini-evo-2",
+    "bluetooth-le",
+    "web-bluetooth",
+    "capacitor",
+    "offline-printer",
+    "fujifilm"
+  ],
+  "author": "analogbits",
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor-community/bluetooth-le": "^7.0.0",
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

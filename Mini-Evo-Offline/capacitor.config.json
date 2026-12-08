@@ -1,0 +1,19 @@
+{
+  "appId": "io.github.analogbits.minievo",
+  "appName": "Mini Evo Offline",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "Scanning for Instax Mini Evo / Evo 2...",
+        "cancel": "Cancel",
+        "availableDevices": "Nearby Cameras",
+        "noDeviceFound": "No Mini Evo camera found. Ensure PAIRING REGISTRATION or Bluetooth is active."
+      }
+    }
+  }
+}

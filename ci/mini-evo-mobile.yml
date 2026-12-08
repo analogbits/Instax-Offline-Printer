@@ -1,0 +1,128 @@
+name: Mini Evo & Mini Evo 2 Mobile Build (Android APK & iOS) + Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Mini-Evo-Offline/**"
+      - ".github/workflows/mini-evo-mobile.yml"
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+    paths:
+      - "Mini-Evo-Offline/**"
+      - ".github/workflows/mini-evo-mobile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test-and-android-apk:
+    name: Mini Evo Tests + Android APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Mini-Evo-Offline
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: Mini-Evo-Offline/package-lock.json
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python test dependencies
+        run: pip install pillow bleak
+
+      - name: Install Node & Capacitor dependencies
+        run: npm ci
+
+      - name: Run JS + Python Mini Evo Protocol, Pairing, DCF & DOM Test Suites
+        run: npm test
+
+      - name: Set up JDK 21 (Required by Capacitor 7 Android)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Sync Capacitor Android Assets & Plugins
+        run: npx cap sync android
+
+      - name: Build Installable Android APK
+        working-directory: Mini-Evo-Offline/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Stage Release Artifacts
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Mini-Evo-Offline-Android.apk
+          zip -r dist/Mini-Evo-Offline-Studio-Bundle.zip www cli README.md PROTOCOL.md ../LICENSE
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mini-Evo-Offline-Android-APK
+          path: Mini-Evo-Offline/dist/Mini-Evo-Offline-Android.apk
+
+      - name: Upload Mini Evo Offline Web & CLI Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mini-Evo-Offline-Studio-Bundle
+          path: Mini-Evo-Offline/dist/Mini-Evo-Offline-Studio-Bundle.zip
+
+      - name: Attach Android APK to GitHub Release on Version Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            Mini-Evo-Offline/dist/Mini-Evo-Offline-Android.apk
+            Mini-Evo-Offline/dist/Mini-Evo-Offline-Studio-Bundle.zip
+
+  verify-ios-xcode:
+    name: Mini Evo iOS Xcode + CoreBluetooth + Swift Verification
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: Mini-Evo-Offline
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: Mini-Evo-Offline/package-lock.json
+
+      - name: Install Node & Capacitor dependencies
+        run: npm ci
+
+      - name: Generate & Configure iOS Xcode Project
+        run: ./scripts/setup-ios.sh
+
+      - name: Compile Unsigned iOS Simulator App (Verify Swift & BLE Plugins)
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tail -n 40
