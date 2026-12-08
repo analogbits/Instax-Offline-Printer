@@ -32,6 +32,17 @@
     return Boolean(typeof navigator !== "undefined" && navigator.bluetooth);
   }
 
+  function isIOSDevice() {
+    if (typeof navigator === "undefined") return false;
+    const ua = navigator.userAgent || "";
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  function isBluefyBrowser() {
+    if (typeof navigator === "undefined") return false;
+    return /Bluefy/i.test(navigator.userAgent || "") || (isIOSDevice() && hasWebBluetooth());
+  }
+
   function toContinuousHex(bytes) {
     let s = "";
     for (let i = 0; i < bytes.length; i++) {
@@ -534,6 +545,8 @@
 
     async write(packetBytes) {
       const Ble = this._plugin();
+      const isIosNative = window.Capacitor && window.Capacitor.getPlatform() === "ios";
+      const sliceGapMs = isIosNative ? 20 : 8;
       const slices = Proto.splitForBleMtu(packetBytes, this.maxWriteLen);
       for (const slice of slices) {
         const hexVal = toContinuousHex(slice);
@@ -552,7 +565,7 @@
             value: hexVal
           });
         }
-        if (slices.length > 1) await sleep(8);
+        if (slices.length > 1) await sleep(sliceGapMs);
       }
     }
 
@@ -688,20 +701,27 @@
         });
       } else {
         const prefix = config.namePrefix || "INSTAX";
-        try {
+        if (isBluefyBrowser()) {
+          // iOS Bluefy WebBLE requires a clean single-object namePrefix filter without mixed service filters
           this.device = await navigator.bluetooth.requestDevice({
-            filters: [{ namePrefix: prefix }, { namePrefix: prefix.toLowerCase() }, { services: [svcUuid] }],
+            filters: [{ namePrefix: prefix }],
             optionalServices
           });
-        } catch (err) {
-          if (err && err.name === "TypeError") {
-            // iOS Bluefy fallback for single-filter WebBLE
+        } else {
+          try {
             this.device = await navigator.bluetooth.requestDevice({
-              filters: [{ namePrefix: prefix }],
+              filters: [{ namePrefix: prefix }, { namePrefix: prefix.toLowerCase() }, { services: [svcUuid] }],
               optionalServices
             });
-          } else {
-            throw err;
+          } catch (err) {
+            if (err && err.name === "TypeError") {
+              this.device = await navigator.bluetooth.requestDevice({
+                filters: [{ namePrefix: prefix }],
+                optionalServices
+              });
+            } else {
+              throw err;
+            }
           }
         }
       }
@@ -748,13 +768,25 @@
 
     async write(packetBytes) {
       const slices = Proto.splitForBleMtu(packetBytes, this.maxWriteLen);
+      const sliceGapMs = isIOSDevice() ? 25 : 10;
       for (const slice of slices) {
-        if (this.writeChar.properties && this.writeChar.properties.writeWithoutResponse && this.writeChar.writeValueWithoutResponse) {
-          await this.writeChar.writeValueWithoutResponse(slice);
-        } else {
+        let sent = false;
+        if (
+          this.writeChar.properties &&
+          this.writeChar.properties.writeWithoutResponse &&
+          typeof this.writeChar.writeValueWithoutResponse === "function"
+        ) {
+          try {
+            await this.writeChar.writeValueWithoutResponse(slice);
+            sent = true;
+          } catch (_) {
+            sent = false;
+          }
+        }
+        if (!sent) {
           await this.writeChar.writeValue(slice);
         }
-        if (slices.length > 1) await sleep(10);
+        if (slices.length > 1) await sleep(sliceGapMs);
       }
     }
 
@@ -1053,6 +1085,8 @@
   return {
     isCapacitorNative,
     hasWebBluetooth,
+    isIOSDevice,
+    isBluefyBrowser,
     detectRecommendedTransport,
     createTransport,
     EvoSession,

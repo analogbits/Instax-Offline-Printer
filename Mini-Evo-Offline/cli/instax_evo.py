@@ -524,6 +524,21 @@ def run_bridge_server(port: int = 8766, use_simulator: bool = False):
             self.end_headers()
             self.wfile.write(raw)
 
+        def do_GET(self):
+            if self.path.startswith("/api/bridge-ping"):
+                self._json(
+                    200,
+                    {
+                        "ok": True,
+                        "bridge": "mini-evo-wifi-bridge",
+                        "hostname": socket.gethostname(),
+                        "platform": sys.platform,
+                        "lan_url": f"http://{lan_ip}:{port}",
+                    },
+                )
+                return
+            super().do_GET()
+
         def do_POST(self):
             length = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(length).decode("utf-8") or "{}") if length else {}
@@ -559,9 +574,20 @@ def run_bridge_server(port: int = 8766, use_simulator: bool = False):
         pass
 
     httpd = ThreadingHTTPServer(("0.0.0.0", port), BridgeHandler)
-    print(f"📸 Mini Evo Offline Studio & Local Wi-Fi Bridge running at:")
+    lan_url = f"http://{lan_ip}:{port}"
+    print(f"📸 Mini Evo Offline Studio & Local iPhone Safari Wi-Fi Bridge running at:")
     print(f"   Local:   http://127.0.0.1:{port}")
-    print(f"   iPhone:  http://{lan_ip}:{port}  (Select 'Local CLI Wi-Fi Bridge' in Connect/Probe tab)")
+    print(f"   iPhone:  {lan_url}  (Auto-detected in regular iPhone / iPad Safari!)")
+    try:
+        import qrcode  # type: ignore
+
+        qr = qrcode.QRCode(border=1)
+        qr.add_data(lan_url)
+        qr.make(fit=True)
+        print("\n📱 Scan with your iPhone Camera to open in regular Safari:")
+        qr.print_ascii(invert=True)
+    except Exception:
+        pass
     httpd.serve_forever()
 
 

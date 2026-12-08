@@ -406,6 +406,85 @@
     }
   }
 
+  let _nativeFilterSupported = null;
+  function supportsNativeCanvasFilter() {
+    if (_nativeFilterSupported !== null) return _nativeFilterSupported;
+    try {
+      const tc = document.createElement("canvas");
+      tc.width = 4;
+      tc.height = 4;
+      const tctx = tc.getContext("2d");
+      if (typeof tctx.filter !== "string") {
+        _nativeFilterSupported = false;
+        return false;
+      }
+      tctx.fillStyle = "#ff0000";
+      tctx.fillRect(0, 0, 2, 4);
+      tctx.fillStyle = "#0000ff";
+      tctx.fillRect(2, 0, 2, 4);
+      const out = document.createElement("canvas");
+      out.width = 4;
+      out.height = 4;
+      const octx = out.getContext("2d");
+      octx.filter = "blur(2px)";
+      octx.drawImage(tc, 0, 0);
+      const px = octx.getImageData(1, 2, 1, 1).data;
+      // If blur actually ran, red and blue channels blend (blue > 10)
+      _nativeFilterSupported = px[2] > 10;
+    } catch (_) {
+      _nativeFilterSupported = false;
+    }
+    return _nativeFilterSupported;
+  }
+
+  /**
+   * Cross-browser blur helper with 60 FPS multi-pass bilinear pyramid fallback for iOS WebKit / Bluefy / Safari
+   */
+  function createBlurredCanvas(srcCanvas, radiusPx) {
+    const w = srcCanvas.width;
+    const h = srcCanvas.height;
+    const out = document.createElement("canvas");
+    out.width = w;
+    out.height = h;
+    const octx = out.getContext("2d");
+
+    if (supportsNativeCanvasFilter()) {
+      octx.filter = `blur(${radiusPx}px)`;
+      octx.drawImage(srcCanvas, 0, 0);
+      octx.filter = "none";
+      return out;
+    }
+
+    // iOS Safari & Bluefy WebKit fallback (where ctx.filter is a silent no-op):
+    // Progressive 2-stage bilinear downscale + upscale produces smooth optical Gaussian-style blur on GPU
+    const div1 = Math.max(2, Math.min(8, Math.round(radiusPx * 0.55)));
+    const w1 = Math.max(16, Math.round(w / div1));
+    const h1 = Math.max(16, Math.round(h / div1));
+    const w2 = Math.max(12, Math.round(w1 / 2));
+    const h2 = Math.max(12, Math.round(h1 / 2));
+
+    const c1 = document.createElement("canvas");
+    c1.width = w1;
+    c1.height = h1;
+    const g1 = c1.getContext("2d");
+    g1.imageSmoothingEnabled = true;
+
+    const c2 = document.createElement("canvas");
+    c2.width = w2;
+    c2.height = h2;
+    const g2 = c2.getContext("2d");
+    g2.imageSmoothingEnabled = true;
+
+    g1.drawImage(srcCanvas, 0, 0, w1, h1);
+    g2.drawImage(c1, 0, 0, w2, h2);
+    g1.clearRect(0, 0, w1, h1);
+    g1.drawImage(c2, 0, 0, w1, h1);
+
+    octx.imageSmoothingEnabled = true;
+    octx.drawImage(c1, 0, 0, w, h);
+    return out;
+  }
+
   function applyLensEffect(ctx, canvas, w, h, scaleFactor) {
     const fx = state.lensEffect;
     if (fx === "normal") return;
@@ -452,9 +531,11 @@
       ctx.drawImage(snap, 0, h * 0.16, w, h * 0.68, bar, bar, w - bar * 2, halfH);
       const bottomSrc = state.photos.length > 1 ? state.photos[1] : snap;
       if (bottomSrc === snap) {
-        ctx.save();
-        ctx.filter = "hue-rotate(14deg) contrast(1.08)";
         ctx.drawImage(snap, 0, h * 0.22, w, h * 0.68, bar, bar * 2 + halfH, w - bar * 2, halfH);
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        ctx.fillStyle = "rgba(255, 175, 95, 0.14)";
+        ctx.fillRect(bar, bar * 2 + halfH, w - bar * 2, halfH);
         ctx.restore();
       } else {
         drawImageInSlot(ctx, bottomSrc, { x: bar, y: bar * 2 + halfH, w: w - bar * 2, h: halfH }, false);
@@ -464,11 +545,11 @@
       snap.width = w;
       snap.height = h;
       snap.getContext("2d").drawImage(canvas, 0, 0);
+      const softBlur = createBlurredCanvas(snap, Math.max(4, Math.round(9 * scaleFactor)));
       ctx.save();
-      ctx.globalAlpha = 0.48;
+      ctx.globalAlpha = 0.52;
       ctx.globalCompositeOperation = "screen";
-      ctx.filter = `blur(${Math.max(4, Math.round(9 * scaleFactor))}px)`;
-      ctx.drawImage(snap, 0, 0);
+      ctx.drawImage(softBlur, 0, 0);
       ctx.restore();
     } else if (fx === "blur") {
       const snap = document.createElement("canvas");
@@ -476,13 +557,7 @@
       snap.height = h;
       snap.getContext("2d").drawImage(canvas, 0, 0);
 
-      const blurred = document.createElement("canvas");
-      blurred.width = w;
-      blurred.height = h;
-      const bctx = blurred.getContext("2d");
-      bctx.filter = `blur(${Math.max(5, Math.round(11 * scaleFactor))}px)`;
-      bctx.drawImage(snap, 0, 0);
-
+      const blurred = createBlurredCanvas(snap, Math.max(5, Math.round(11 * scaleFactor)));
       ctx.drawImage(blurred, 0, 0);
       // Restore sharp center circle via radial mask
       const sharp = document.createElement("canvas");
@@ -1217,7 +1292,12 @@
       const res = await session.printJpeg(encoded.bytes, {
         dryRun: state.dryRun,
         naturalMode: state.naturalLut,
-        chunkDelayMs: session.deviceState.transportName === "virtual-evo" ? 4 : 35,
+        chunkDelayMs:
+          session.deviceState.transportName === "virtual-evo"
+            ? 4
+            : Transports.isIOSDevice && Transports.isIOSDevice()
+            ? 55
+            : 35,
         onProgress: (pct, msg) => {
           progBar.style.width = `${pct}%`;
           progLabel.textContent = msg;
@@ -1811,6 +1891,96 @@
     };
   }
 
+  async function initIosAndBridgeNotice() {
+    const banner = $("iosCapabilityBanner");
+    if (!banner) return;
+
+    // 1. Auto-detect Local Wi-Fi Bridge (Start-Mini-Evo-iPhone-Bridge / instax_evo.py --serve)
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 1100);
+        const resp = await fetch("/api/bridge-ping", { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (resp.ok) {
+          const info = await resp.json();
+          if (info && info.ok && info.bridge === "mini-evo-wifi-bridge") {
+            const selT = $("selTransport");
+            const inpUrl = $("inpBridgeUrl");
+            if (inpUrl) inpUrl.value = location.origin;
+            if (selT) {
+              selT.value = "http-bridge";
+              selT.dispatchEvent(new Event("change"));
+            }
+            $("connDetailBar").textContent = `🟢 Local Wi-Fi Bridge Ready (${info.lan_url || location.origin}) — tap Connect!`;
+            appendLog(`Auto-detected Local iPhone Safari Wi-Fi Bridge at ${location.origin}`, "success");
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (Transports.isCapacitorNative()) return;
+
+    // 2. If running inside Bluefy on iPhone/iPad (Web Bluetooth active on iOS!)
+    if (Transports.isBluefyBrowser && Transports.isBluefyBrowser()) {
+      banner.style.display = "block";
+      banner.style.borderColor = "rgba(76, 224, 150, 0.5)";
+      banner.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:10px;">
+          <div>
+            <strong style="color:var(--green);">🟢 iPhone / iPad Direct Bluetooth Ready (Bluefy WebBLE Detected)</strong><br />
+            1. Do <strong>not</strong> pair in iOS <code>Settings → Bluetooth</code> first (if paired there, tap <em>Forget This Device</em>).<br />
+            2. On your Mini Evo / Evo 2, open <code>MENU → BLUETOOTH SETTINGS → PAIRING REGISTRATION</code>, tap <strong>Connect</strong> above, then exit the camera menu back to shooting view!
+          </div>
+          <button type="button" onclick="this.closest('#iosCapabilityBanner').style.display='none'" style="padding:4px 8px; font-size:11px;">✕</button>
+        </div>
+      `;
+      return;
+    }
+
+    // 3. If running in regular iOS Safari / iOS Chrome / iOS Edge OR desktop Safari/Firefox without Web Bluetooth
+    if (!Transports.hasWebBluetooth()) {
+      const isIOS = Transports.isIOSDevice && Transports.isIOSDevice();
+      const bluefyDeepLink = "bluefy://open?url=" + encodeURIComponent(location.href);
+      banner.style.display = "block";
+      if (isIOS) {
+        banner.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:start; gap:10px;">
+            <div style="flex:1;">
+              <strong style="color:var(--copper-bright);">📱 iPhone &amp; iPad Direct Printing (Apple disables Web Bluetooth in Safari/iOS Chrome)</strong>
+              <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:8px;">
+                <a href="${bluefyDeepLink}" class="btn-copper" style="text-decoration:none; padding:7px 12px; border-radius:9px; font-size:12px; display:inline-block;">
+                  📲 1-Tap Open in Bluefy (Direct Phone → Camera)
+                </a>
+                <a href="https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055" target="_blank" rel="noopener" style="text-decoration:none; padding:7px 11px; border-radius:9px; font-size:12px; background:#14161c; color:var(--silver); border:1px solid var(--border); display:inline-block;">
+                  ⬇️ Get Free Bluefy App
+                </a>
+                <button type="button" onclick="window.switchEvoTab && window.switchEvoTab('sdcard')" style="font-size:12px; padding:7px 11px;">
+                  💾 Full-Res microSD Mode
+                </button>
+              </div>
+              <div style="margin-top:6px; font-size:11.5px; color:var(--text-muted);">
+                🏠 <em>At home in regular Safari (zero iOS apps):</em> Double-click <code>Start-Mini-Evo-iPhone-Bridge</code> on your Mac/PC (or build the native iOS <code>CoreBluetooth</code> app via <code>setup-ios.sh</code>).
+              </div>
+            </div>
+            <button type="button" onclick="this.closest('#iosCapabilityBanner').style.display='none'" style="padding:4px 8px; font-size:11px;">✕</button>
+          </div>
+        `;
+      } else {
+        banner.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <strong style="color:var(--copper-bright);">⚠️ Web Bluetooth is disabled in Safari / Firefox.</strong>
+              Open in <strong>Chrome, Edge, or Brave</strong> for direct Bluetooth, run <code>Start-Mini-Evo-iPhone-Bridge</code> for Safari printing, use <strong>💾 Full-Res SD</strong>, or test right now with <strong>🧪 Virtual Simulator</strong>.
+            </div>
+            <button type="button" onclick="this.closest('#iosCapabilityBanner').style.display='none'" style="padding:4px 8px; font-size:11px;">✕</button>
+          </div>
+        `;
+      }
+    }
+  }
+
   function bootstrap() {
     previewCanvas = $("studioCanvas");
     previewCtx = previewCanvas.getContext("2d");
@@ -1838,8 +2008,10 @@
       ? `Native Mobile App (${window.Capacitor.getPlatform()}) — Direct CoreBluetooth / Android BLE & Evo 2 Wi-Fi active.`
       : Transports.hasWebBluetooth()
       ? "Web Bluetooth active — Direct browser-to-camera BLE supported (or use Virtual Simulator)."
-      : "WebKit/Safari detected (Web Bluetooth disabled by browser) — Use native mobile app, Full-Res SD Exporter, or Virtual Simulator.";
+      : "WebKit/Safari detected (Web Bluetooth disabled by browser) — Use native mobile app, Bluefy, Local Wi-Fi Bridge, Full-Res SD Exporter, or Virtual Simulator.";
     appendLog(envHint);
+
+    initIosAndBridgeNotice();
 
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       navigator.serviceWorker
