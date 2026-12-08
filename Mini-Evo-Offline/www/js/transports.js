@@ -679,7 +679,9 @@
     async connect(config = {}, log = () => {}) {
       if (!hasWebBluetooth()) {
         throw new Error(
-          "Web Bluetooth is disabled in this browser (Apple blocks it in Safari). Use the native Android/iOS app, Chrome/Edge on Android, Bluefy on iPhone, or Virtual Simulator mode."
+          isIOSDevice()
+            ? "Direct Bluetooth printing will NOT work in iPhone/iPad browsers (Apple blocks Web Bluetooth across all iOS browsers)."
+            : "Apple Safari & Firefox do not implement Web Bluetooth. Open in Chrome, Edge, or Brave on Mac/Windows/Linux/Android, run Start-Mini-Evo-iPhone-Bridge (http://127.0.0.1:8766), or use Full-Res SD / Virtual Simulator."
         );
       }
       const svcUuid = (config.serviceUuid || Proto.UUIDS.PRIMARY_SERVICE).toLowerCase();

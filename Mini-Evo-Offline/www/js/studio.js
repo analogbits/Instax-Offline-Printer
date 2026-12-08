@@ -1144,17 +1144,22 @@
       }/10 • MTU ${ds.mtu}`;
       connectBtn.textContent = "Disconnect";
     } else {
-      const iosBlocked =
-        !Transports.isCapacitorNative() &&
-        Transports.isIOSDevice &&
-        Transports.isIOSDevice() &&
-        !Transports.hasWebBluetooth();
-      if (iosBlocked && $("selTransport") && $("selTransport").value === "web-ble") {
-        pill.textContent = "🚫 iOS BLE Blocked";
+      const isIos = Transports.isIOSDevice && Transports.isIOSDevice();
+      const webBleSelected = !$("selTransport") || $("selTransport").value === "web-ble";
+      const bleMissing = !Transports.isCapacitorNative() && !Transports.hasWebBluetooth() && webBleSelected;
+
+      if (bleMissing && isIos) {
+        pill.textContent = "🚫 iPhone BLE Blocked";
         pill.className = "status-pill";
         pill.style.borderColor = "var(--danger)";
         pill.style.color = "#ffb4b4";
         detail.textContent = "⚠️ Direct iPhone Browser → Camera Bluetooth will NOT work (blocked by Apple iOS)";
+      } else if (bleMissing) {
+        pill.textContent = "🚫 Safari BLE Blocked";
+        pill.className = "status-pill";
+        pill.style.borderColor = "#f2c068";
+        pill.style.color = "#ffe1a8";
+        detail.textContent = "Safari/Firefox lack Web Bluetooth — use Chrome/Edge, Local Bridge (127.0.0.1:8766), or Demo Simulator";
       } else {
         pill.textContent = "○ Offline";
         pill.className = "status-pill";
@@ -1247,19 +1252,52 @@
     };
   }
 
-  function isIphoneWebBleBlocked(cfg) {
+  function isWebBleBlockedInCurrentBrowser(cfg) {
     return (
       !Transports.isCapacitorNative() &&
-      Transports.isIOSDevice &&
-      Transports.isIOSDevice() &&
       !Transports.hasWebBluetooth() &&
       (!cfg || cfg.transportKind === "web-ble")
     );
   }
 
-  function openIphoneBlockedModal() {
+  function openBrowserBlockedModal() {
     const m = $("iphoneBlockedModal");
-    if (m) m.classList.add("open");
+    if (!m) return;
+    const isIos = Transports.isIOSDevice && Transports.isIOSDevice();
+    const titleEl = $("iphoneBlockedTitle");
+    const bodyEl = $("browserBlockedBody");
+    const stepsEl = $("browserBlockedSteps");
+
+    if (isIos) {
+      if (titleEl) titleEl.textContent = "🚫 Direct Bluetooth Unavailable on iPhone / iPad";
+      if (bodyEl) {
+        bodyEl.innerHTML =
+          "<strong>Direct browser-to-camera Bluetooth printing will NOT work on an iPhone or iPad.</strong> Apple blocks the Web Bluetooth API across all iOS browsers (Safari, Chrome, Edge, Brave, and Firefox), and the Mini Evo's USB-C port is wired for charging only.";
+      }
+      if (stepsEl) {
+        stepsEl.innerHTML = `
+          <strong>How to print using an iPhone instead:</strong><br />
+          • <strong>Option 1 (No Computer Needed):</strong> Frame your collage, 10×10 dials &amp; QR code here, tap <strong>⬇ Save 600×800 JPG</strong> to save to your Camera Roll, and print via <em>Direct Print</em> in Fujifilm's iOS app.<br />
+          • <strong>Option 2 (2× Sharper <code>1600×600</code> microSD):</strong> Tap <strong>💾 Full-Res SD</strong> below to export a camera-ready <code>DCIM/100_FUJI.zip</code> to a USB-C microSD card reader.<br />
+          • <strong>Option 3 (At Home via Mac/PC):</strong> Run <code>Start-Mini-Evo-iPhone-Bridge</code> on your computer so your computer relays the Bluetooth connection.
+        `;
+      }
+    } else {
+      if (titleEl) titleEl.textContent = "🚫 Apple Safari / Firefox Blocks Direct Web Bluetooth";
+      if (bodyEl) {
+        bodyEl.innerHTML =
+          "<strong>Safari and Firefox do not implement the W3C Web Bluetooth API (<code>navigator.bluetooth</code>)</strong>, so a static web page hosted on GitHub Pages cannot talk directly to your Mac/PC's Bluetooth hardware from inside Safari.";
+      }
+      if (stepsEl) {
+        stepsEl.innerHTML = `
+          <strong>3 Easy Ways to Connect or Print on Desktop:</strong><br />
+          • <strong>Option 1 (Zero Install Direct Bluetooth):</strong> Open this exact URL in <strong>Google Chrome, Microsoft Edge, Brave, or Arc</strong> — direct Bluetooth works immediately.<br />
+          • <strong>Option 2 (Stay in Safari via Local Mac/PC Bridge):</strong> Double-click <code>Mini-Evo-Offline/Start-Mini-Evo-iPhone-Bridge.command</code> and open <a href="http://127.0.0.1:8766" style="color:var(--copper-bright);">http://127.0.0.1:8766</a> right here in Safari.<br />
+          • <strong>Option 3 (Zero Radio Full-Res microSD):</strong> Export a 2× sharper (<code>1600×600</code> dots) <code>DCIM/100_FUJI.zip</code> straight from Safari, or click <strong>🧪 Demo Virtual Simulator</strong> below to test all studio controls right now!
+        `;
+      }
+    }
+    m.classList.add("open");
   }
 
   async function handleConnectToggle() {
@@ -1270,10 +1308,15 @@
       return;
     }
     const cfg = getConnectionConfigFromUi();
-    if (isIphoneWebBleBlocked(cfg)) {
-      openIphoneBlockedModal();
-      appendLog("Blocked on iOS: Direct iPhone browser -> Mini Evo Bluetooth is disabled by Apple iOS WebKit.", "error");
-      showToast("Direct Bluetooth will NOT work in iPhone browsers (blocked by Apple iOS)", true);
+    if (isWebBleBlockedInCurrentBrowser(cfg)) {
+      openBrowserBlockedModal();
+      const isIos = Transports.isIOSDevice && Transports.isIOSDevice();
+      appendLog(
+        isIos
+          ? "Blocked on iOS: Direct iPhone browser -> Mini Evo Bluetooth is disabled by Apple iOS WebKit."
+          : "Blocked in Safari/Firefox: Web Bluetooth is not supported in this browser. Open Chrome/Edge, use Local Bridge (http://127.0.0.1:8766), or launch Virtual Simulator.",
+        "warn"
+      );
       return;
     }
     const btn = $("btnQuickConnect");
@@ -1297,9 +1340,8 @@
   async function handlePullPrintLever() {
     if (!session.deviceState.connected) {
       const cfg = getConnectionConfigFromUi();
-      if (isIphoneWebBleBlocked(cfg)) {
-        openIphoneBlockedModal();
-        showToast("Direct Bluetooth printing will NOT work on iPhone browsers", true);
+      if (isWebBleBlockedInCurrentBrowser(cfg)) {
+        openBrowserBlockedModal();
         return;
       }
       showToast("Connect to your Mini Evo (or Virtual Simulator) first!", true);
@@ -2006,14 +2048,20 @@
         updateConnectionBadges();
       } else {
         banner.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <div>
-              <strong style="color:#ffb0b0;">🚫 Web Bluetooth is not supported in Desktop Safari / Firefox.</strong>
-              Open this page in <strong>Google Chrome, Microsoft Edge, or Brave</strong> (macOS, Windows, Linux, or Android) for direct Bluetooth printing, or use <strong>💾 Full-Res SD</strong>.
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:240px;">
+              <strong style="color:#ffd59a;">🚫 Safari / Firefox does not support direct Web Bluetooth.</strong>
+              Open this page in <strong>Google Chrome, Microsoft Edge, or Brave</strong> for direct Bluetooth, run <code>Start-Mini-Evo-iPhone-Bridge.command</code> (<a href="http://127.0.0.1:8766" style="color:var(--copper-bright);">http://127.0.0.1:8766</a>) to print from Safari via your Mac's Bluetooth, or use <strong>💾 Full-Res SD</strong>.
             </div>
-            <button type="button" onclick="this.closest('#iosCapabilityBanner').style.display='none'" style="padding:4px 8px; font-size:11px;">✕</button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="btn-copper" type="button" onclick="window.tryVirtualEvoSimulator && window.tryVirtualEvoSimulator()" style="padding:6px 10px; font-size:11.5px;">
+                🧪 Demo Virtual Evo 2
+              </button>
+              <button type="button" onclick="this.closest('#iosCapabilityBanner').style.display='none'" style="padding:4px 8px; font-size:11px;">✕</button>
+            </div>
           </div>
         `;
+        updateConnectionBadges();
       }
     }
   }

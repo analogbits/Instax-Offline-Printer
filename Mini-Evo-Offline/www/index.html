@@ -1222,10 +1222,10 @@ Ready — exports strict Baseline sRGB JPEG with FUJIFILM EXIF tags for DCIM/100
         <h2 id="iphoneBlockedTitle" style="margin:0; color:#ff9e9e;">🚫 Direct Bluetooth Unavailable on iPhone</h2>
         <button type="button" onclick="document.getElementById('iphoneBlockedModal').classList.remove('open')" style="padding:5px 10px;">✕ Close</button>
       </div>
-      <p style="font-size:13px; color:var(--text-main); line-height:1.55; margin-top:0;">
+      <p id="browserBlockedBody" style="font-size:13px; color:var(--text-main); line-height:1.55; margin-top:0;">
         <strong>Direct browser-to-camera Bluetooth printing will NOT work on an iPhone or iPad.</strong> Apple blocks the Web Bluetooth API across all iOS browsers (Safari, Chrome, Edge, Brave, and Firefox), and the Mini Evo's USB-C port is wired for charging only.
       </p>
-      <div class="guide-step">
+      <div id="browserBlockedSteps" class="guide-step">
         <strong>How to print using an iPhone instead:</strong><br />
         • <strong>Option 1 (No Computer Needed):</strong> Frame your collage, 10×10 dials &amp; QR code here, tap <strong>⬇ Save 600×800 JPG</strong> to save to your Camera Roll, and print via <em>Direct Print</em> in Fujifilm's iOS app.<br />
         • <strong>Option 2 (2× Sharper <code>1600×600</code> microSD):</strong> Tap <strong>💾 Full-Res SD</strong> below to export a camera-ready <code>DCIM/100_FUJI.zip</code> to a USB-C microSD card reader.<br />
