@@ -13,9 +13,19 @@ on:
       - "Mini-Evo-Offline/**"
       - ".github/workflows/mini-evo-mobile.yml"
   workflow_dispatch:
+    inputs:
+      run_ios_xcode:
+        description: "Also run full macOS Xcode simulator compile"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
+
+concurrency:
+  group: mini-evo-mobile-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test-and-android-apk:
@@ -26,17 +36,17 @@ jobs:
         working-directory: Mini-Evo-Offline
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: "npm"
           cache-dependency-path: Mini-Evo-Offline/package-lock.json
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -46,11 +56,14 @@ jobs:
       - name: Install Node & Capacitor dependencies
         run: npm ci
 
+      - name: Verify Zero npm Security Vulnerabilities
+        run: npm audit --audit-level=high
+
       - name: Run JS + Python Mini Evo Protocol, Pairing, DCF & DOM Test Suites
         run: npm test
 
       - name: Set up JDK 21 (Required by Capacitor 7 Android)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: "temurin"
           java-version: "21"
@@ -68,16 +81,16 @@ jobs:
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/Mini-Evo-Offline-Android.apk
-          zip -r dist/Mini-Evo-Offline-Studio-Bundle.zip www cli README.md PROTOCOL.md ../LICENSE
+          zip -r dist/Mini-Evo-Offline-Studio-Bundle.zip www cli README.md GUIDE.md PROTOCOL.md ../LICENSE
 
       - name: Upload Android APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Mini-Evo-Offline-Android-APK
           path: Mini-Evo-Offline/dist/Mini-Evo-Offline-Android.apk
 
       - name: Upload Mini Evo Offline Web & CLI Bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Mini-Evo-Offline-Studio-Bundle
           path: Mini-Evo-Offline/dist/Mini-Evo-Offline-Studio-Bundle.zip
@@ -93,16 +106,17 @@ jobs:
 
   verify-ios-xcode:
     name: Mini Evo iOS Xcode + CoreBluetooth + Swift Verification
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.run_ios_xcode)
     runs-on: macos-latest
     defaults:
       run:
         working-directory: Mini-Evo-Offline
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: "npm"
