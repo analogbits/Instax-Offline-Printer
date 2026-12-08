@@ -1,6 +1,6 @@
 # 📘 Instax Offline Printer Suite — Comprehensive Software Documentation & Runbook
-**Universal 100% Offline Printing for macOS, Windows, Linux, Web, and iOS**  
-*Document Version: 2.1.1 • Repository Release: v2.1.1*
+**Universal 100% Offline Printing for macOS, Windows, Linux, Web, Android, and iOS**  
+*Document Version: 2.2.0 • Repository Release: v2.2.0*
 
 > 🔬 **Developer Notice**: For line-by-line annotated source code breakdowns, reverse-engineered protocol math, and function-level explanations, see the companion document:  
 > 👉 **[Code Walkthrough & Developer Reference Manual (`CODE_WALKTHROUGH.md`)](CODE_WALKTHROUGH.md)**
@@ -59,6 +59,7 @@ The suite provides an independent, reverse-engineered, 100% offline desktop and 
 | Generation | Connection Medium | Models Supported | Print Media Format | Target Canvas Resolution |
 | :--- | :--- | :--- | :--- | :--- |
 | **Modern Link Series** | Bluetooth Low Energy (BLE GATT) | Instax SQUARE Link<br>Instax Link WIDE & WIDE 2<br>Instax Mini Link 1, 2, 3 & Link+ | SQUARE (62×62 mm)<br>WIDE (99×62 mm)<br>Mini (46×62 mm) | 800 × 800 px (1:1)<br>1260 × 840 px (3:2)<br>600 × 800 px (3:4) |
+| **Hybrid Evo Camera Series** | BLE 5.2 GATT (`0x01,0x03` Pairing)<br>P2P 2.4 GHz Wi-Fi Socket<br>microSD DCF (`DCIM/100_FUJI/`) | Instax Mini Evo (`BO-19`)<br>Instax Mini Evo 2 (`FI039`) | Mini (46×62 mm) | 600 × 800 px (BLE Direct Print)<br>1920 × 2560 px / 3072 × 4096 px (Full-Res `1600×600` DCF) |
 | **Legacy SHARE Series** | Wi-Fi Direct (TCP 8080 Socket) | Instax SHARE SP-1<br>Instax SHARE SP-2<br>Instax SHARE SP-3 SQUARE | Mini (SP-1 / SP-2)<br>SQUARE (SP-3) | 600 × 800 px (SP-1 / SP-2)<br>800 × 800 px (SP-3) |
 
 ---
@@ -72,7 +73,8 @@ The suite provides an independent, reverse-engineered, 100% offline desktop and 
 4. **Universal Cross-Platform Parity**: Provide identical printing capabilities across macOS, Windows 10/11, Linux distributions, web browsers, and iOS devices.
 
 ### 2.2 Supported Features & Functional Matrix
-- **BLE Device Discovery & Pairing**: Scans and discovers Instax BLE Link printers advertising service UUID `70954782-2d83-473d-9e5f-81e1d02d5273` without requiring OS-level system Bluetooth PIN pairing.
+- **BLE Device Discovery & Pairing**: Scans and discovers Instax BLE Link printers advertising service UUID `70954782-2d83-473d-9e5f-81e1d02d5273` without requiring OS-level system Bluetooth PIN pairing, plus dedicated `BLE_CONNECT (0x01, 0x03)` Pairing Registration, persistent 4-byte client tokens, camera LCD PIN verification, and `SECURITY_CODE_ERROR (132)` handling for **Instax Mini Evo (`BO-19`)** and **Instax Mini Evo 2 (`FI039`)** in [`Mini-Evo-Offline/PROTOCOL.md`](Mini-Evo-Offline/PROTOCOL.md).
+- **Hybrid Camera Remote Shutter & Full-Res microSD DCF Exporter**: Supports `LIVE_VIEW_* / REMOTE_SHUTTER (SID 0x8A)` commands, native Capacitor Android/iOS mobile BLE + peer-to-peer Wi-Fi (`EvoWifiBridge`), and strict Baseline DCT (`SOF0`) sRGB `DCIM/100_FUJI/DSCFxxxx.JPG` EXIF generation unlocking **1600 × 600 dots** native optical print resolution on Mini Evo & Mini Evo 2.
 - **Wi-Fi Direct TCP Handshake**: Establishes TCP client socket connections to `192.168.0.251:8080` (or user-defined gateway) and authenticates using 4-digit PIN (default `1111`).
 - **Telemetry Polling**: Queries and displays real-time printer metrics: battery level, AC charging status, and remaining film count (0–10).
 - **0-Film Dry-Run Mode**: Non-destructive verification toggle that validates all packet payload construction, image transformations, and socket transmission while halting before physical ejection.

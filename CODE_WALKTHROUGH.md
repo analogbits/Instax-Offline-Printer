@@ -1,6 +1,6 @@
 # 🔬 Instax Offline Printer Suite — Code Walkthrough & Developer Reference Manual
 **Annotated Source Code Explainer, Protocol Math & Algorithmic Deep-Dive**  
-*Document Version: 2.1.1 • Standard: Literate / Elucidative Code Specification • Target Release: v2.1.1*
+*Document Version: 2.2.0 • Standard: Literate / Elucidative Code Specification • Target Release: v2.2.0*
 
 ---
 
@@ -59,6 +59,11 @@ Instax Offline Printer Applications/
 ├── macOS/                           # macOS native Swift app & CLI binary (instax-square)
 ├── Windows/                         # Windows standalone .vbs app & instax_printer.py
 ├── Linux/                           # Linux standalone .sh app & instax_printer.py
+├── Mini-Evo-Offline/                # Instax Mini Evo (BO-19) & Mini Evo 2 (FI039) Mobile, PWA & CLI Suite
+│   ├── www/                         # Offline Mobile Studio (10x10 Dials, Remote Shutter, DCF ZIP, BLE Probe)
+│   ├── android/                     # Capacitor 7 Android project + EvoWifiBridgePlugin.java (P2P Wi-Fi TCP)
+│   ├── ios-plugin/                  # Native iOS Swift EvoWifiBridgePlugin.swift (NEHotspotConfiguration + NWConnection)
+│   └── cli/                         # Python CLI (instax_evo.py) & Virtual Evo/Evo 2 ASIC Simulator (evo_simulator.py)
 ├── test_suite.py                    # 10-point protocol, architecture, filter & JSC regression test suite
 └── test_gui.py                      # Headless Tkinter robot GUI test suite
 ```
