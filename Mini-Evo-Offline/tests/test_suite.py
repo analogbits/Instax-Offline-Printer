@@ -167,6 +167,43 @@ class TestMiniEvoOfflineSuite(unittest.TestCase):
             with Image.open(io.BytesIO(inner)) as im2:
                 self.assertEqual(im2.size, (3072, 4096))
 
+    def test_05_desktop_apps_parity_and_offline_qr(self):
+        linux_gui = ROOT_DIR / "Linux" / "MiniEvoPrinterGUI.py"
+        win_gui = ROOT_DIR / "Windows" / "MiniEvoPrinterGUI.pyw"
+        self.assertTrue(linux_gui.exists(), "Linux MiniEvoPrinterGUI.py missing")
+        self.assertTrue(win_gui.exists(), "Windows MiniEvoPrinterGUI.pyw missing")
+        self.assertEqual(
+            linux_gui.read_bytes(),
+            win_gui.read_bytes(),
+            "Linux and Windows MiniEvoPrinterGUI engines must remain byte-identical",
+        )
+        self.assertTrue((ROOT_DIR / "Windows" / "Mini-Evo-Printer.vbs").exists())
+        self.assertTrue((ROOT_DIR / "Linux" / "Mini-Evo-Printer-Linux.sh").exists())
+        self.assertTrue((ROOT_DIR / "macOS" / "Sources" / "App" / "MiniEvoMacApp.swift").exists())
+
+        sys.path.insert(0, str(ROOT_DIR / "Linux"))
+        import MiniEvoPrinterGUI as gui
+
+        mat = gui.OfflineQRMatrix.encode("https://analogbits.github.io/Instax-Offline-Printer/")
+        self.assertGreaterEqual(len(mat), 25)
+        self.assertEqual(len(mat), len(mat[0]))
+        # Verify 7x7 corner finder rings
+        self.assertTrue(all(mat[0][0:7]))
+        self.assertTrue(all(mat[6][0:7]))
+
+        scene = gui.generate_demo_rangefinder_scene()
+        out = gui.apply_evo_pipeline(
+            [scene],
+            lens_key="vignette",
+            film_key="vivid",
+            frame_style="Classic White Instax Card",
+            caption="MINI EVO DESKTOP",
+            qr_text="EVO2",
+        )
+        self.assertEqual(out.size, (600, 800))
+        jpg = gui.encode_baseline_jpeg(out, max_bytes=60000)
+        self.assertLessEqual(len(jpg), 60000)
+
 
 if __name__ == "__main__":
     print("=== [Python] Running Mini Evo / Mini Evo 2 End-to-End Test Suite ===")

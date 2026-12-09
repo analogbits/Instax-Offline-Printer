@@ -54,7 +54,36 @@ While standalone *Instax Link* printers accept open, unauthenticated Bluetooth c
 * **Option C — At-Home Computer Wi-Fi Bridge:** Run `Start-Mini-Evo-iPhone-Bridge` (`python3 Mini-Evo-Offline/cli/instax_evo.py --serve`) on a Mac/Windows/Linux machine on your Wi-Fi so your computer handles the Bluetooth link for iPhone Safari.
 * **Option D — Native Xcode Developer Build (`CoreBluetooth`):** On macOS with Xcode & CocoaPods, run `cd Mini-Evo-Offline && ./scripts/setup-ios.sh && npx cap open ios`.
 
-### 💻 3. Command-Line Engine & Virtual Hardware Simulator (`cli/`)
+### 💻 3. Native Desktop Applications (macOS, Windows & Linux)
+
+Just like the main Instax Offline Printer suite, **Mini Evo & Mini Evo 2** includes dedicated zero-install standalone desktop apps, Python Tkinter GUIs, and native CLI binaries across all three desktop operating systems:
+
+#### 🍏 macOS (`macOS/` — `Mini-Evo-Printer-macOS.zip`)
+| Component | How to Run | Description |
+| :--- | :--- | :--- |
+| **`Mini Evo Printer.app`** | Double-click in Finder | **Native Swift macOS Desktop App.** Embeds the complete Mini Evo Studio with a direct native macOS `CoreBluetooth` + `Network.NWConnection` TCP hardware bridge (bypasses Apple's Safari/WebKit Web Bluetooth block!), custom rangefinder `.icns` icon, native camera discovery picker, and native Finder Open/Save dialogs. |
+| **`mini-evo`** | `./mini-evo status` / `./mini-evo print photo.jpg` | **Standalone Native Swift CLI.** Zero Python or external runtime needed. Supports `scan`, `status`, `print` (`--dry-run`, `--natural`, `--pin`), `shutter` (`--post-print`), and `sd-export` (`--profile evo2_compat`). |
+| **`Start-iPhone-WiFi-Bridge.command`** | Double-click in Finder | Hosts Mini Evo Studio on your home Wi-Fi (`http://192.168.1.x:8766`) so regular iPhone Safari can print via your Mac's Bluetooth. |
+| **`install-cli.sh`** | `./install-cli.sh` | Installs `mini-evo` system-wide to `/usr/local/bin/mini-evo`. |
+
+#### 🪟 Windows 10 / 11 (`Windows/`)
+| Component | How to Run | Description |
+| :--- | :--- | :--- |
+| **`Mini-Evo-Printer.vbs`** *(Recommended)* | Double-click in Explorer | **Zero-Install Standalone Desktop App.** Opens immediately in a borderless native window with zero CMD popups using Windows 10/11's built-in Microsoft Edge engine and WinRT Bluetooth LE stack. No Python required! |
+| **`Windows-Run.bat`** | Double-click in Explorer | Launches the native Python Tkinter desktop GUI (`MiniEvoPrinterGUI.pyw`) with automatic `bleak` & `pillow` check (falls back seamlessly to `Mini-Evo-Printer.bat` if Python is not installed). |
+| **`Start-iPhone-WiFi-Bridge.bat`** | Double-click in Explorer | Hosts Mini Evo Studio on your LAN (`:8766`) for iPhone / iPad Safari printing via your PC's Bluetooth. |
+
+#### 🐧 Linux (`Linux/` — BlueZ Fast-MTU)
+| Component | How to Run | Description |
+| :--- | :--- | :--- |
+| **`Mini-Evo-Printer-Linux.sh`** *(Recommended)* | `./Mini-Evo-Printer-Linux.sh` | **Zero-Install Standalone Desktop App.** Launches in a borderless desktop window via Chromium, Chrome, Brave, or Edge with `--enable-features=WebBluetooth` automatically enabled. |
+| **`linux-run.sh`** | `./linux-run.sh` | Launches `MiniEvoPrinterGUI.py` with automatic BlueZ 247-byte fast MTU negotiation (~5× faster BLE transfers on Linux). |
+| **`install-linux.sh`** | `./install-linux.sh` | Installs BlueZ/Tkinter dependencies and adds **Mini Evo Offline Printer** (`mini-evo-printer.desktop`) to your Linux application menu. |
+| **`Start-iPhone-WiFi-Bridge.sh`** | `./Start-iPhone-WiFi-Bridge.sh` | Hosts Mini Evo Studio on your LAN (`:8766`) for Firefox and iPhone / iPad Safari. |
+
+---
+
+### ⚡ 4. Command-Line Engine & Virtual Hardware Simulator (`cli/`)
 
 Requires Python 3.9+ and Pillow (`pip install pillow bleak`):
 

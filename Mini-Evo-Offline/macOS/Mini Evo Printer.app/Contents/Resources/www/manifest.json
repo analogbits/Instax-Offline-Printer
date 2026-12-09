@@ -1,0 +1,19 @@
+{
+  "name": "Mini Evo Offline Studio",
+  "short_name": "Mini Evo",
+  "description": "100% Offline Direct Print Studio, Remote Shutter, Full-Res microSD DCF Exporter & BLE Protocol Probe for Instax Mini Evo & Mini Evo 2",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111215",
+  "theme_color": "#18191d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

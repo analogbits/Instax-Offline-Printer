@@ -56,31 +56,34 @@ To ensure a smooth, error-free experience, follow these two quick steps **prior 
 | :--- | :--- | :--- |
 | **`Instax Printer.app`** | Double-click in Finder | Full native Swift desktop app for BLE Link printers (WIDE, SQUARE, Mini). Apple Photos/iCloud browser, interactive pan/zoom/rotate framing, artistic filters, live film/battery gauges, Multi-Photo Collage Studio, QR Print, debug console (`⌘D`), and offline guide (`⌘?`). |
 | **`Legacy Instax Printer.app`** | Double-click in Finder | Dedicated native Swift desktop app for Wi-Fi Direct **Instax SHARE SP-1, SP-2 & SP-3** printers with built-in Wi-Fi network scanner dropdown (`INSTAX-XXXXXXXX`), live 10-LED film counter, Collage Studio, QR Print, and built-in Virtual SP Simulator. |
+| **`Mini Evo Printer.app`** | Double-click in Finder (`Mini-Evo-Offline/macOS/`) | Dedicated native Swift desktop app for **Instax Mini Evo & Mini Evo 2** hybrid cameras with native macOS `CoreBluetooth` (bypasses WebKit's BLE block!), 10×10 Evo Expression Dials, Remote Shutter (`0x8A`), and Full-Res `1600×600` microSD DCF export. |
 | **`Start-iPhone-WiFi-Bridge.command`** | Double-click in Finder | **Local Wi-Fi Bluetooth Bridge for iPhone / iPad / Mac Safari.** Hosts the Web App on your home Wi-Fi (`http://192.168.1.x:8765`) with a scannable QR code so you can print directly from regular iPhone Safari via your Mac's Bluetooth. |
-| **`instax-square`** / **`legacy-instax`** | `./instax-square print photo.jpg` | High-performance standalone CLI binaries for BLE and Wi-Fi Direct printers. No Python or runtime needed. |
+| **`instax-square`** / **`legacy-instax`** / **`mini-evo`** | `./instax-square print photo.jpg` | High-performance standalone Swift CLI binaries for BLE Link printers, Wi-Fi Direct SP printers, and Mini Evo / Mini Evo 2 cameras. No Python or runtime needed. |
 | **`macOS-Run.command`** | Double-click in Finder | Emergency drag-and-drop terminal launcher. |
 | **`install-cli.sh`** | Run in Terminal | Installs `instax-square` system-wide to `/usr/local/bin`. |
 
 ---
 
-### 🪟 2. Windows (`Windows/` & `Legacy-Instax-Printer/Windows/`)
+### 🪟 2. Windows (`Windows/`, `Legacy-Instax-Printer/Windows/` & `Mini-Evo-Offline/Windows/`)
 | Component | How to Run | Description |
 | :--- | :--- | :--- |
 | **`Instax-Printer.vbs`** *(Recommended)* | Double-click in Explorer | **Zero-Install Standalone App.** Opens instantly in a dedicated native desktop window with zero command-line popups. Uses the pre-installed Windows 10/11 Microsoft Edge engine to connect directly to the Windows Bluetooth stack (WinRT). No Python needed! |
+| **`Mini-Evo-Printer.vbs`** *(Mini Evo / Evo 2)* | Double-click in `Mini-Evo-Offline/Windows/` | **Zero-Install Mini Evo Desktop App.** Opens Mini Evo Studio in a borderless native Edge WinRT Bluetooth window (10×10 Dials, Remote Shutter, Full-Res microSD DCF export). |
 | **`Start-iPhone-WiFi-Bridge.bat`** | Double-click in Explorer | **Local Wi-Fi Bluetooth Bridge for iPhone / iPad Safari.** Hosts the Web App on your home Wi-Fi (`http://192.168.1.x:8765`) with a scannable QR code so you can print directly from regular iPhone Safari via your Windows PC's Bluetooth. |
-| **`Windows-Run.bat`** | Double-click | Python GUI launcher (`InstaxPrinterGUI.pyw` / `LegacyInstaxPrinterGUI.py`). Auto-detects dependencies and falls back to the All-in-One app if Python is not installed. |
-| **`instax_printer.py`** / **`legacy_instax_printer.py`** | `python instax_printer.py print photo.jpg` | Cross-platform BLE and Wi-Fi Direct command-line engines with Collage, QR Code, Caption, Dry Run, and `--serve` Wi-Fi Bridge support. |
+| **`Windows-Run.bat`** | Double-click | Python GUI launcher (`InstaxPrinterGUI.pyw` / `LegacyInstaxPrinterGUI.py` / `MiniEvoPrinterGUI.pyw`). Auto-detects dependencies and falls back to the All-in-One app if Python is not installed. |
+| **`instax_printer.py`** / **`legacy_instax_printer.py`** / **`instax_evo.py`** | `python instax_printer.py print photo.jpg` | Cross-platform BLE, Wi-Fi Direct, and Mini Evo command-line engines with Collage, QR Code, Caption, Dry Run, and `--serve` Wi-Fi Bridge support. |
 
 ---
 
-### 🐧 3. Linux (`Linux/` & `Legacy-Instax-Printer/Linux/`)
+### 🐧 3. Linux (`Linux/`, `Legacy-Instax-Printer/Linux/` & `Mini-Evo-Offline/Linux/`)
 | Component | How to Run | Description |
 | :--- | :--- | :--- |
 | **`Instax-Printer-Linux.sh`** *(Recommended)* | Double-click or `./Instax-Printer-Linux.sh` | **Zero-Install Standalone App.** Launches immediately in a borderless native window using Chromium, Google Chrome, Brave, or Edge. No Python, pip, or Tkinter required! |
+| **`Mini-Evo-Printer-Linux.sh`** *(Mini Evo / Evo 2)* | `./Mini-Evo-Printer-Linux.sh` (`Mini-Evo-Offline/Linux/`) | **Zero-Install Mini Evo Desktop App.** Launches Mini Evo Studio in a borderless window with `--enable-features=WebBluetooth` pre-enabled. |
 | **`Start-iPhone-WiFi-Bridge.sh`** | Double-click or `./Start-iPhone-WiFi-Bridge.sh` | **Local Wi-Fi Bluetooth Bridge for iPhone / iPad Safari & Firefox.** Hosts the Web App on your home Wi-Fi (`http://192.168.1.x:8765`) with a scannable QR code so you can print directly from regular iPhone Safari via your Linux machine's Bluetooth. |
-| **`linux-run.sh`** | Double-click or `./linux-run.sh` | Python Tkinter desktop GUI launcher (`InstaxPrinterGUI.py` / `LegacyInstaxPrinterGUI.py`). |
-| **`instax-printer.desktop`** | Copy to `~/.local/share/applications/` | Adds Instax Printer to your Linux application menu. |
-| **`instax_printer.py`** / **`legacy_instax_printer.py`** | `python3 instax_printer.py print photo.jpg` | Standalone Linux command-line printers for BLE (BlueZ) and Wi-Fi Direct (`SP-1/2/3`), plus `--serve` Wi-Fi Bridge support. |
+| **`linux-run.sh`** | Double-click or `./linux-run.sh` | Python Tkinter desktop GUI launcher (`InstaxPrinterGUI.py` / `LegacyInstaxPrinterGUI.py` / `MiniEvoPrinterGUI.py`). |
+| **`instax-printer.desktop`** / **`mini-evo-printer.desktop`** | Copy to `~/.local/share/applications/` | Adds Instax Printer & Mini Evo Offline Printer to your Linux application menu. |
+| **`instax_printer.py`** / **`legacy_instax_printer.py`** / **`instax_evo.py`** | `python3 instax_printer.py print photo.jpg` | Standalone Linux command-line printers for BLE (BlueZ), Wi-Fi Direct (`SP-1/2/3`), and Mini Evo / Evo 2, plus `--serve` Wi-Fi Bridge support. |
 
 ---
 
@@ -152,7 +155,8 @@ Dedicated offline suite for **Fujifilm Instax SHARE SP-1, SP-2 (`600 × 800`)**,
 ---
 
 ### 📷 8. Hybrid Camera Suite (`Mini-Evo-Offline/` — Instax Mini Evo & Mini Evo 2)
-Dedicated mobile, web/PWA, and CLI offline suite for **Fujifilm Instax Mini Evo (`BO-19`)** and **Instax Mini Evo 2 (`FI039`)** hybrid digital/instant cameras ([`Mini-Evo-Offline/README.md`](Mini-Evo-Offline/README.md) • **[Step-by-Step Camera Guide (`Mini-Evo-Offline/GUIDE.md`)](Mini-Evo-Offline/GUIDE.md)**):
+Dedicated desktop (macOS, Windows, Linux), mobile (Android/iOS), web/PWA, and CLI offline suite for **Fujifilm Instax Mini Evo (`BO-19`)** and **Instax Mini Evo 2 (`FI039`)** hybrid digital/instant cameras ([`Mini-Evo-Offline/README.md`](Mini-Evo-Offline/README.md) • **[Step-by-Step Camera Guide (`Mini-Evo-Offline/GUIDE.md`)](Mini-Evo-Offline/GUIDE.md)**):
+* **Native Desktop Apps Across macOS, Windows & Linux:** Native Swift macOS app (`Mini-Evo-Offline/macOS/Mini Evo Printer.app` + standalone `mini-evo` CLI using macOS `CoreBluetooth`), Windows zero-install Edge WinRT launcher (`Mini-Evo-Printer.vbs`) + Tkinter GUI (`MiniEvoPrinterGUI.pyw`), and Linux zero-install launcher (`Mini-Evo-Printer-Linux.sh`) + BlueZ Fast-MTU Tkinter GUI (`MiniEvoPrinterGUI.py`).
 * **Direct Phone → Camera Mobile Transports:** Native Capacitor Android APK (`Mini-Evo-Offline-Android.apk` built automatically via GitHub Actions) and iOS `CoreBluetooth` + `EvoWifiBridge` Xcode project (`Mini-Evo-Offline/scripts/setup-ios.sh`), plus zero-install Web Bluetooth (`Mini-Evo-Offline/www/index.html`) and Local LAN Bridge (`Mini-Evo-Offline/cli/instax_evo.py --serve`).
 * **Pairing Registration Handshake (`BLE_CONNECT 0x01, 0x03`):** Supports Android OS BLE bonding (`createBond`), persistent 4-byte client registration tokens, camera LCD pairing PINs, and `SECURITY_CODE_ERROR (132)` diagnostics.
 * **10 × 10 Evo Expression Dials & Remote Shutter (`SID 0x8A`):** All 100 combinations of 10 Lens Dial effects × 10 Film Dial emulsions, Mini Evo 2 *Expanded View*, Multi-Photo Collages, Offline QR Stamps, Live View remote shutter (`0x8A, 0x10`), and Post-View Print (`0x8A, 0x30`).

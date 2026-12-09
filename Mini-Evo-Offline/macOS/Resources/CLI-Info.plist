@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>com.analogbits.instax.minievo.cli</string>
+    <key>CFBundleName</key>
+    <string>mini-evo</string>
+    <key>CFBundleVersion</key>
+    <string>2.2.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>2.2.0</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>mini-evo requires Bluetooth access to communicate directly with Fujifilm Instax Mini Evo and Mini Evo 2 cameras.</string>
+</dict>
+</plist>
