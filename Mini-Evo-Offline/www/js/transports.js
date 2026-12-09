@@ -43,6 +43,11 @@
     return /Bluefy/i.test(navigator.userAgent || "") || (isIOSDevice() && hasWebBluetooth());
   }
 
+  function isFirefoxBrowser() {
+    if (typeof navigator === "undefined") return false;
+    return /Firefox\//i.test(navigator.userAgent || "");
+  }
+
   function toContinuousHex(bytes) {
     let s = "";
     for (let i = 0; i < bytes.length; i++) {
@@ -1088,6 +1093,7 @@
     hasWebBluetooth,
     isIOSDevice,
     isBluefyBrowser,
+    isFirefoxBrowser,
     detectRecommendedTransport,
     createTransport,
     EvoSession,

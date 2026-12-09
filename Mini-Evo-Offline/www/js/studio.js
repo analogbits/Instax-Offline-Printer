@@ -1145,6 +1145,7 @@
       connectBtn.textContent = "Disconnect";
     } else {
       const isIos = Transports.isIOSDevice && Transports.isIOSDevice();
+      const isFirefox = Transports.isFirefoxBrowser && Transports.isFirefoxBrowser();
       const webBleSelected = !$("selTransport") || $("selTransport").value === "web-ble";
       const bleMissing = !Transports.isCapacitorNative() && !Transports.hasWebBluetooth() && webBleSelected;
 
@@ -1154,12 +1155,18 @@
         pill.style.borderColor = "var(--danger)";
         pill.style.color = "#ffb4b4";
         detail.textContent = "⚠️ Direct iPhone Browser → Camera Bluetooth will NOT work (blocked by Apple iOS)";
+      } else if (bleMissing && isFirefox) {
+        pill.textContent = "🚫 Firefox BLE Blocked";
+        pill.className = "status-pill";
+        pill.style.borderColor = "#f2c068";
+        pill.style.color = "#ffe1a8";
+        detail.textContent = "Mozilla Firefox lacks Web Bluetooth — use Chrome/Edge/Brave, Local Bridge (127.0.0.1:8766), or Demo Simulator";
       } else if (bleMissing) {
         pill.textContent = "🚫 Safari BLE Blocked";
         pill.className = "status-pill";
         pill.style.borderColor = "#f2c068";
         pill.style.color = "#ffe1a8";
-        detail.textContent = "Safari/Firefox lack Web Bluetooth — use Chrome/Edge, Local Bridge (127.0.0.1:8766), or Demo Simulator";
+        detail.textContent = "Apple Safari lacks Web Bluetooth — use Chrome/Edge/Brave, Local Bridge (127.0.0.1:8766), or Demo Simulator";
       } else {
         pill.textContent = "○ Offline";
         pill.className = "status-pill";
@@ -1264,6 +1271,8 @@
     const m = $("iphoneBlockedModal");
     if (!m) return;
     const isIos = Transports.isIOSDevice && Transports.isIOSDevice();
+    const isFirefox = Transports.isFirefoxBrowser && Transports.isFirefoxBrowser();
+    const browserLabel = isFirefox ? "Mozilla Firefox" : "Apple Safari";
     const titleEl = $("iphoneBlockedTitle");
     const bodyEl = $("browserBlockedBody");
     const stepsEl = $("browserBlockedSteps");
@@ -1283,17 +1292,22 @@
         `;
       }
     } else {
-      if (titleEl) titleEl.textContent = "🚫 Apple Safari / Firefox Blocks Direct Web Bluetooth";
+      if (titleEl) titleEl.textContent = `🚫 ${browserLabel} Does Not Support Direct Web Bluetooth`;
       if (bodyEl) {
-        bodyEl.innerHTML =
-          "<strong>Safari and Firefox do not implement the W3C Web Bluetooth API (<code>navigator.bluetooth</code>)</strong>, so a static web page hosted on GitHub Pages cannot talk directly to your Mac/PC's Bluetooth hardware from inside Safari.";
+        bodyEl.innerHTML = `<strong>${browserLabel} does not implement the W3C Web Bluetooth API (<code>navigator.bluetooth</code>)</strong>, so a web page cannot talk directly to your computer's Bluetooth hardware from inside ${
+          isFirefox ? "Firefox" : "Safari"
+        }.`;
       }
       if (stepsEl) {
         stepsEl.innerHTML = `
           <strong>3 Easy Ways to Connect or Print on Desktop:</strong><br />
           • <strong>Option 1 (Zero Install Direct Bluetooth):</strong> Open this exact URL in <strong>Google Chrome, Microsoft Edge, Brave, or Arc</strong> — direct Bluetooth works immediately.<br />
-          • <strong>Option 2 (Stay in Safari via Local Mac/PC Bridge):</strong> Double-click <code>Mini-Evo-Offline/Start-Mini-Evo-iPhone-Bridge.command</code> and open <a href="http://127.0.0.1:8766" style="color:var(--copper-bright);">http://127.0.0.1:8766</a> right here in Safari.<br />
-          • <strong>Option 3 (Zero Radio Full-Res microSD):</strong> Export a 2× sharper (<code>1600×600</code> dots) <code>DCIM/100_FUJI.zip</code> straight from Safari, or click <strong>🧪 Demo Virtual Simulator</strong> below to test all studio controls right now!
+          • <strong>Option 2 (Stay in ${isFirefox ? "Firefox" : "Safari"} via Local Bridge):</strong> Double-click <code>Mini-Evo-Offline/Start-Mini-Evo-iPhone-Bridge.command</code> and open <a href="http://127.0.0.1:8766" style="color:var(--copper-bright);">http://127.0.0.1:8766</a> right here in ${
+          isFirefox ? "Firefox" : "Safari"
+        }.<br />
+          • <strong>Option 3 (Zero Radio Full-Res microSD):</strong> Export a 2× sharper (<code>1600×600</code> dots) <code>DCIM/100_FUJI.zip</code> straight from ${
+          isFirefox ? "Firefox" : "Safari"
+        }, or click <strong>🧪 Demo Virtual Simulator</strong> below to test all studio controls right now!
         `;
       }
     }
@@ -2047,11 +2061,15 @@
         `;
         updateConnectionBadges();
       } else {
+        const isFirefox = Transports.isFirefoxBrowser && Transports.isFirefoxBrowser();
+        const bName = isFirefox ? "Mozilla Firefox" : "Apple Safari";
         banner.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
             <div style="flex:1; min-width:240px;">
-              <strong style="color:#ffd59a;">🚫 Safari / Firefox does not support direct Web Bluetooth.</strong>
-              Open this page in <strong>Google Chrome, Microsoft Edge, or Brave</strong> for direct Bluetooth, run <code>Start-Mini-Evo-iPhone-Bridge.command</code> (<a href="http://127.0.0.1:8766" style="color:var(--copper-bright);">http://127.0.0.1:8766</a>) to print from Safari via your Mac's Bluetooth, or use <strong>💾 Full-Res SD</strong>.
+              <strong style="color:#ffd59a;">🚫 ${bName} does not support direct Web Bluetooth.</strong>
+              Open this page in <strong>Google Chrome, Microsoft Edge, or Brave</strong> for direct Bluetooth, run <code>Start-Mini-Evo-iPhone-Bridge.command</code> (<a href="http://127.0.0.1:8766" style="color:var(--copper-bright);">http://127.0.0.1:8766</a>) to print from ${
+          isFirefox ? "Firefox" : "Safari"
+        } via your Mac's Bluetooth, or use <strong>💾 Full-Res SD</strong>.
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
               <button class="btn-copper" type="button" onclick="window.tryVirtualEvoSimulator && window.tryVirtualEvoSimulator()" style="padding:6px 10px; font-size:11.5px;">
@@ -2099,6 +2117,13 @@
     initIosAndBridgeNotice();
 
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
       navigator.serviceWorker
         .register("./sw.js", { updateViaCache: "none" })
         .then((reg) => reg.update().catch(() => {}))

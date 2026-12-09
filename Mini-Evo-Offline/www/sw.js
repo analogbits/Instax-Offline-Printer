@@ -1,14 +1,14 @@
-const CACHE_NAME = "instax-mini-evo-offline-v2.2.4";
+const CACHE_NAME = "instax-mini-evo-offline-v2.2.5";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.svg",
-  "./js/protocol.js",
-  "./js/dcf_exporter.js",
-  "./js/qr.js",
-  "./js/transports.js",
-  "./js/studio.js"
+  "./js/protocol.js?v=2.2.5",
+  "./js/dcf_exporter.js?v=2.2.5",
+  "./js/qr.js?v=2.2.5",
+  "./js/transports.js?v=2.2.5",
+  "./js/studio.js?v=2.2.5"
 ];
 
 self.addEventListener("install", (event) => {
