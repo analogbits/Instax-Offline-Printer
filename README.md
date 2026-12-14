@@ -419,6 +419,8 @@ Special thanks to the community for feature ideas, testing, and code contributio
   * **[PR #4](https://github.com/analogbits/Instax-Offline-Printer/pull/4):** Fixed Tk file dialog image filters across all platforms (including case-sensitive Linux uppercase extensions), added BlueZ BLE MTU acquisition for ~5× faster Linux uploads, and fixed the CLI `scan`/`status`/`led`/`eject-cover` crash.
 * **`u/pola-dude`:**
   * Suggested and tested the **Legacy Instax Printer** (`SP-1`, `SP-2` & `SP-3` Wi-Fi Direct) application suite.
+* **[`u/seaem`](https://www.reddit.com/user/seaem/):**
+  * Suggested **Instax Mini Evo & Mini Evo 2** hybrid camera support (`Mini-Evo-Offline/` — `v2.2.0` + macOS, Windows, Linux & Android apps).
 * **[`u/Rare_Membership4081`](https://www.reddit.com/user/Rare_Membership4081/):**
   * Suggested **Multi-Printer Fleet Management, Remembered Printers, 1-Click Switching & Auto-Reconnect** (`v2.3.0`) for running SQUARE Link, Mini Link+, and Link WIDE side by side in photobooth workflows.
 

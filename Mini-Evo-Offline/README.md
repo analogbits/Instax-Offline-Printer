@@ -131,6 +131,8 @@ Verifies:
 
 ---
 
-## 📄 License
+## 📄 License & Acknowledgments
+
+Special thanks to [**`u/seaem`**](https://www.reddit.com/user/seaem/) on Reddit for suggesting **Instax Mini Evo & Mini Evo 2** support!
 
 Released under the [MIT License](../LICENSE). *Instax*, *Mini Evo*, and *Fujifilm* are trademarks of FUJIFILM Corporation; this project is an independent, community-built offline interoperability tool.
