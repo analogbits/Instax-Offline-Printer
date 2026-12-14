@@ -423,7 +423,7 @@ class LegacyInstaxPrinterGUI(tk.Tk):
         super().__init__()
         self.title("Legacy Instax Printer — Wi-Fi Direct Studio (SP-1 • SP-2 • SP-3)")
         self.geometry("1200x760")
-        self.minsize(1060, 680)
+        self.minsize(780, 520)
         self.is_mac = platform.system().lower() == "darwin"
         self.bg_root = "#ECECEC" if self.is_mac else "#18181B"
         self.bg_card = "#FAFAFA" if self.is_mac else "#222226"

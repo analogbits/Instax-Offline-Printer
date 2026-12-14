@@ -689,7 +689,7 @@ class MiniEvoDesktopApp:
         self.root = root
         self.root.title("Mini Evo Offline Studio — Instax Mini Evo & Mini Evo 2 (100% Offline)")
         self.root.geometry("1180x745")
-        self.root.minsize(960, 650)
+        self.root.minsize(740, 520)
 
         # OS-adaptive theme (macOS Aqua crisp high-contrast light vs Windows/Linux obsidian & copper dark studio)
         self.is_aqua = sys.platform == "darwin"

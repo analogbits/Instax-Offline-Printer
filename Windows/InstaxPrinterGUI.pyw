@@ -175,7 +175,7 @@ class InstaxDesktopApp(tk.Tk):
         super().__init__()
         self.title("Instax Offline Printer (Windows & Linux)")
         self.geometry("1120x760")
-        self.minsize(980, 680)
+        self.minsize(760, 520)
 
         # Style configuration
         self.style = ttk.Style()
@@ -348,7 +348,8 @@ class InstaxDesktopApp(tk.Tk):
         ttk.Separator(self, orient=tk.HORIZONTAL).pack(side=tk.TOP, fill=tk.X)
 
         # 2. Middle: Left Preview / Right Controls
-        middle_paned = ttk.PanedWindow(self, orient=tk.HORIZONTAL)
+        self.middle_paned = ttk.PanedWindow(self, orient=tk.HORIZONTAL)
+        middle_paned = self.middle_paned
         middle_paned.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         # Left Preview Frame
@@ -357,6 +358,7 @@ class InstaxDesktopApp(tk.Tk):
 
         self.canvas = tk.Canvas(preview_container, bg="#1E1E1E", highlightthickness=1, highlightbackground="#444")
         self.canvas.pack(fill=tk.BOTH, expand=True)
+        self.canvas.bind("<Configure>", lambda _e: self.update_preview())
         self.canvas.bind("<ButtonPress-1>", self._on_canvas_press)
         self.canvas.bind("<B1-Motion>", self._on_canvas_drag)
 
@@ -645,9 +647,9 @@ class InstaxDesktopApp(tk.Tk):
         btn_clr_log = ttk.Button(tab_debug, text="Clear Log", command=lambda: self.log_text.delete("1.0", tk.END))
         btn_clr_log.pack(side=tk.BOTTOM, fill=tk.X, pady=4)
 
-        # 3. Bottom Bulk Queue Strip
+        # 3. Bottom Bulk Queue Strip (packed before middle_paned so it never clips on small windows)
         queue_frame = ttk.Frame(self, padding=8)
-        queue_frame.pack(side=tk.BOTTOM, fill=tk.X)
+        queue_frame.pack(side=tk.BOTTOM, fill=tk.X, before=self.middle_paned)
 
         q_head = ttk.Frame(queue_frame)
         q_head.pack(fill=tk.X)
@@ -1111,17 +1113,21 @@ class InstaxDesktopApp(tk.Tk):
 
         canvas = self._render_full_canvas(self.source_image, target_w, target_h)
 
-        # Scale down to canvas preview
-        cw = cfg["preview_w"]
-        ch = cfg["preview_h"]
-        disp = canvas.resize((cw, ch), Image.BILINEAR)
-
-        self.tk_photo = ImageTk.PhotoImage(disp)
-        self.canvas.delete("all")
+        # Scale down dynamically to fit the available canvas area
         cv_w = self.canvas.winfo_width()
         cv_h = self.canvas.winfo_height()
         if cv_w < 50: cv_w = 400
         if cv_h < 50: cv_h = 400
+
+        base_w = cfg["preview_w"]
+        base_h = cfg["preview_h"]
+        fit_scale = min(1.0, max(0.3, min((cv_w - 20) / max(1, base_w), (cv_h - 20) / max(1, base_h))))
+        cw = max(80, int(base_w * fit_scale))
+        ch = max(80, int(base_h * fit_scale))
+        disp = canvas.resize((cw, ch), Image.BILINEAR)
+
+        self.tk_photo = ImageTk.PhotoImage(disp)
+        self.canvas.delete("all")
         cx = cv_w // 2
         cy = cv_h // 2
         self.canvas.create_image(cx, cy, image=self.tk_photo)
