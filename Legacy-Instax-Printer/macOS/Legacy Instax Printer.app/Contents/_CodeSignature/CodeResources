@@ -15,19 +15,19 @@
 		<dict>
 			<key>cdhash</key>
 			<data>
-			2sWaXO/lzHQWEiVQGlx8UswEvLU=
+			oj901fHk08OrJrx7FNzC3MlMFm8=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"dac59a5cefe5cc74161225501a5c7c52cc04bcb5"</string>
+			<string>cdhash H"a23f74d5f1e4d3c3ab26bc7b14dcc2dcc94c166f"</string>
 		</dict>
 		<key>PlugIns/Legacy Instax Share.appex</key>
 		<dict>
 			<key>cdhash</key>
 			<data>
-			P+5LadgnPv7o4+a3PXHagylsNVY=
+			vjT5lUBILhdM03ho8YlruRhye+g=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"3fee4b69d8273efee8e3e6b73d71da83296c3556"</string>
+			<string>cdhash H"be34f99540482e174cd37868f1896bb918727be8"</string>
 		</dict>
 		<key>Resources/AppIcon.icns</key>
 		<dict>

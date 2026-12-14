@@ -1972,14 +1972,14 @@ struct InstaxMainView: View {
                 }
                 Divider()
                 controlsSidebar
-                    .frame(width: 445)
+                    .frame(minWidth: 330, idealWidth: 400, maxWidth: 445)
             }
 
             Divider()
             footerStatusBar
         }
         .background(Color(NSColor.windowBackgroundColor))
-        .frame(minWidth: 1040, idealWidth: 1240, maxWidth: .infinity, minHeight: 680, idealHeight: 840, maxHeight: .infinity)
+        .frame(minWidth: 780, idealWidth: 1180, maxWidth: .infinity, minHeight: 540, idealHeight: 780, maxHeight: .infinity)
         .onDrop(of: [.fileURL, .image], isTargeted: nil) { providers in
             handleDrop(providers: providers)
         }
@@ -2000,7 +2000,8 @@ struct InstaxMainView: View {
     // MARK: Top Header Bar
 
     private var headerBar: some View {
-        HStack(spacing: 12) {
+        ScrollView(.horizontal, showsIndicators: false) {
+        HStack(spacing: 10) {
             HStack(spacing: 8) {
                 Circle()
                     .fill(vm.isConnected ? Color.green : (vm.isConnecting ? Color.orange : Color.secondary.opacity(0.5)))
@@ -2206,41 +2207,51 @@ struct InstaxMainView: View {
             .fixedSize(horizontal: true, vertical: false)
             .layoutPriority(10)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 14)
         .padding(.vertical, 8)
+        }
         .background(Color(NSColor.windowBackgroundColor))
     }
 
     // MARK: Center Print Preview Canvas (True 1:1 Print Exposure)
 
     private var previewWorkspace: some View {
-        ZStack {
-            Color(NSColor.underPageBackgroundColor)
-                .ignoresSafeArea()
+        GeometryReader { geo in
+            let availW = max(180, geo.size.width - 36)
+            let availH = max(160, geo.size.height - 150)
+            let baseW = max(1, vm.selectedModel.previewWidth)
+            let baseH = max(1, vm.selectedModel.previewHeight)
+            let fitScale = min(1.0, min(availW / baseW, availH / baseH))
+            let dispW = floor(baseW * fitScale)
+            let dispH = floor(baseH * fitScale)
 
-            VStack(spacing: 14) {
-                Spacer()
+            ZStack {
+                Color(NSColor.underPageBackgroundColor)
+                    .ignoresSafeArea()
 
-                // True Print Canvas (auto-adapting: 800x800 for Square, 1260x840 for Wide, 600x800 for Mini)
-                ZStack {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(Color(nsColor: vm.fitMode == .fit ? NSColor(vm.bgColor) : .black))
-                        .frame(width: vm.selectedModel.previewWidth, height: vm.selectedModel.previewHeight)
-                        .shadow(color: .black.opacity(0.35), radius: 18, x: 0, y: 8)
+                VStack(spacing: 10) {
+                    Spacer(minLength: 4)
 
-                    if let preview = vm.renderedPreview {
-                        Image(nsImage: preview)
-                            .resizable()
-                            .interpolation(.high)
-                            .frame(width: vm.selectedModel.previewWidth, height: vm.selectedModel.previewHeight)
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
-                            .gesture(
-                                DragGesture(minimumDistance: 1)
-                                    .onChanged { value in
-                                        let pWidth = Double(vm.selectedModel.previewWidth)
-                                        let pHeight = Double(vm.selectedModel.previewHeight)
-                                        let halfW = pWidth / 2.0
-                                        let halfH = pHeight / 2.0
+                    // True Print Canvas (auto-adapting & responsive to window size)
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(Color(nsColor: vm.fitMode == .fit ? NSColor(vm.bgColor) : .black))
+                            .frame(width: dispW, height: dispH)
+                            .shadow(color: .black.opacity(0.35), radius: 18, x: 0, y: 8)
+
+                        if let preview = vm.renderedPreview {
+                            Image(nsImage: preview)
+                                .resizable()
+                                .interpolation(.high)
+                                .frame(width: dispW, height: dispH)
+                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                                .gesture(
+                                    DragGesture(minimumDistance: 1)
+                                        .onChanged { value in
+                                            let pWidth = Double(dispW)
+                                            let pHeight = Double(dispH)
+                                            let halfW = pWidth / 2.0
+                                            let halfH = pHeight / 2.0
 
                                         if !vm.isDraggingCanvas {
                                             vm.isDraggingCanvas = true
@@ -2328,7 +2339,7 @@ struct InstaxMainView: View {
                     // Subtle border outline
                     RoundedRectangle(cornerRadius: 6)
                         .strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
-                        .frame(width: vm.selectedModel.previewWidth, height: vm.selectedModel.previewHeight)
+                        .frame(width: dispW, height: dispH)
                         .allowsHitTesting(false)
                 }
 
@@ -2347,82 +2358,92 @@ struct InstaxMainView: View {
                 }
                 .padding(.top, 2)
 
-                // Quick Action Toolbar directly beneath preview
-                HStack(spacing: 8) {
-                    Button(action: { vm.openApplePhotosPicker() }) {
-                        Label("Photos...", systemImage: "photo.on.rectangle.angled")
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.indigo)
-                    .help("Browse Apple Photos / iCloud Library (⌘ Shift I)")
+                // Quick Action Toolbar directly beneath preview (horizontally scrollable on small windows)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        Button(action: { vm.openApplePhotosPicker() }) {
+                            Label("Photos...", systemImage: "photo.on.rectangle.angled")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.indigo)
+                        .help("Browse Apple Photos / iCloud Library (⌘ Shift I)")
 
-                    Button(action: { vm.openFilePicker(allowMultiple: true) }) {
-                        Label("Files...", systemImage: "folder.badge.plus")
-                    }
-                    .help("Add photos from Finder (⌘O)")
+                        Button(action: { vm.openFilePicker(allowMultiple: true) }) {
+                            Label("Files...", systemImage: "folder.badge.plus")
+                        }
+                        .help("Add photos from Finder (⌘O)")
 
-                    Button(action: { vm.rotate90CounterClockwise() }) {
-                        Label("↺ 90°", systemImage: "rotate.left")
-                    }
-                    .help("Rotate 90° Counter-Clockwise")
+                        Button(action: { vm.rotate90CounterClockwise() }) {
+                            Label("↺ 90°", systemImage: "rotate.left")
+                        }
+                        .help("Rotate 90° Counter-Clockwise")
 
-                    Button(action: { vm.rotate90Clockwise() }) {
-                        Label("↻ 90°", systemImage: "rotate.right")
-                    }
-                    .help("Rotate 90° Clockwise")
+                        Button(action: { vm.rotate90Clockwise() }) {
+                            Label("↻ 90°", systemImage: "rotate.right")
+                        }
+                        .help("Rotate 90° Clockwise")
 
-                    Button(action: { vm.resetAdjustments() }) {
-                        Label("Reset", systemImage: "arrow.counterclockwise")
-                    }
-                    .help("Center photo and reset zoom and rotation")
+                        Button(action: { vm.resetAdjustments() }) {
+                            Label("Reset", systemImage: "arrow.counterclockwise")
+                        }
+                        .help("Center photo and reset zoom and rotation")
 
-                    Button(action: { vm.savePreviewToDisk() }) {
-                        Label("Save JPEG...", systemImage: "square.and.arrow.down")
+                        Button(action: { vm.savePreviewToDisk() }) {
+                            Label("Save JPEG...", systemImage: "square.and.arrow.down")
+                        }
+                        .help("Save rendered preview to disk (⌘S)")
                     }
-                    .help("Save rendered preview to disk (⌘S)")
+                    .controlSize(.regular)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(.horizontal, 4)
                 }
-                .controlSize(.regular)
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .frame(maxWidth: availW)
 
                 // Info pill beneath toolbar
-                HStack(spacing: 12) {
-                    Text("\(vm.effectiveWidth) × \(vm.effectiveHeight) px (\(vm.selectedModel.shortName) Print)")
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    Text("•")
-                        .foregroundColor(.secondary)
-                    Text(vm.printMode == .none ? "⚪ Standard / Neutral" : (vm.printMode == .rich ? "🌈 instax-Rich" : "📷 instax-Natural (3D-LUT)"))
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(vm.printMode == .none ? .secondary : (vm.printMode == .rich ? .blue : .purple))
-                    if vm.filterPreset != .none {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        Text("\(vm.effectiveWidth) × \(vm.effectiveHeight) px (\(vm.selectedModel.shortName) Print)")
+                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
                         Text("•")
                             .foregroundColor(.secondary)
-                        Text("Filter: \(vm.filterPreset.title)")
-                            .font(.system(size: 11))
-                            .foregroundColor(.secondary)
+                        Text(vm.printMode == .none ? "⚪ Standard / Neutral" : (vm.printMode == .rich ? "🌈 instax-Rich" : "📷 instax-Natural (3D-LUT)"))
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(vm.printMode == .none ? .secondary : (vm.printMode == .rich ? .blue : .purple))
+                        if vm.filterPreset != .none {
+                            Text("•")
+                                .foregroundColor(.secondary)
+                            Text("Filter: \(vm.filterPreset.title)")
+                                .font(.system(size: 11))
+                                .foregroundColor(.secondary)
+                        }
+                        if let jpeg = vm.compressedJPEG {
+                            Text("•")
+                                .foregroundColor(.secondary)
+                            Text("JPEG: \(String(format: "%.1f", Double(jpeg.count) / 1024.0)) KB")
+                                .font(.system(size: 11, design: .monospaced))
+                                .foregroundColor(.secondary)
+                        }
                     }
-                    if let jpeg = vm.compressedJPEG {
-                        Text("•")
-                            .foregroundColor(.secondary)
-                        Text("JPEG: \(String(format: "%.1f", Double(jpeg.count) / 1024.0)) KB")
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundColor(.secondary)
-                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 5)
+                    .background(Color.secondary.opacity(0.12))
+                    .cornerRadius(12)
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 5)
-                .background(Color.secondary.opacity(0.12))
-                .cornerRadius(12)
+                .frame(maxWidth: availW)
 
                 Text("Drag photo to pan • Physical \(vm.selectedModel.shortName) film borders are provided by the film cartridge")
                     .font(.caption)
                     .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
 
-                Spacer()
+                Spacer(minLength: 4)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.vertical, 14)
-            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .padding(.horizontal, 14)
+        }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -2437,9 +2458,11 @@ struct InstaxMainView: View {
                     .lineLimit(1)
                     .fixedSize()
 
-                Spacer()
+                Spacer(minLength: 6)
 
-                Menu {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        Menu {
                     Section("2 Photos") {
                         Button("2-Split (Left / Right)") { vm.createCollageFromQueue(layout: .split2V) }
                         Button("2-Split (Top / Bottom)") { vm.createCollageFromQueue(layout: .split2H) }
@@ -2502,6 +2525,9 @@ struct InstaxMainView: View {
                 }
                 .controlSize(.small)
                 .disabled(vm.isPrinting || vm.printQueue.isEmpty)
+                    }
+                    .fixedSize(horizontal: true, vertical: false)
+                }
             }
             .padding(.horizontal, 14)
             .padding(.top, 8)

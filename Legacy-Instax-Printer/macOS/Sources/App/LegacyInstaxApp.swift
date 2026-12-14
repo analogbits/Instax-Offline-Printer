@@ -11,7 +11,7 @@ struct LegacyInstaxPrinterApp: App {
     var body: some Scene {
         WindowGroup("Legacy Instax Printer — Wi-Fi Direct Studio (SP-1 • SP-2 • SP-3)") {
             LegacyMainStudioView()
-                .frame(minWidth: 1040, idealWidth: 1240, maxWidth: .infinity, minHeight: 680, idealHeight: 840, maxHeight: .infinity)
+                .frame(minWidth: 780, idealWidth: 1180, maxWidth: .infinity, minHeight: 540, idealHeight: 780, maxHeight: .infinity)
         }
         .windowStyle(.titleBar)
     }
@@ -292,7 +292,7 @@ struct LegacyMainStudioView: View {
 
             HStack(spacing: 0) {
                 leftQueueSidebar
-                    .frame(width: 265)
+                    .frame(minWidth: 210, idealWidth: 245, maxWidth: 265)
                 Divider()
 
                 centerPolaroidPreview
@@ -300,7 +300,7 @@ struct LegacyMainStudioView: View {
                 Divider()
 
                 rightCreativeInspector
-                    .frame(width: 390)
+                    .frame(minWidth: 310, idealWidth: 360, maxWidth: 390)
             }
 
             if vm.showProtocolConsole {
