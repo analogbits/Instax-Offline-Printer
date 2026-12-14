@@ -235,6 +235,76 @@
     margin-top: 10px;
     white-space: pre-wrap;
   }
+
+  /* Multi-Printer Fleet Roster */
+  .fleet-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    max-height: 195px;
+    overflow-y: auto;
+  }
+  .fleet-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .fleet-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .fleet-item.active {
+    background: rgba(59, 130, 246, 0.16);
+    border-color: rgba(96, 165, 250, 0.75);
+  }
+  .fleet-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #6b7280;
+  }
+  .fleet-dot.online { background: #4ade80; box-shadow: 0 0 6px rgba(74, 222, 128, 0.7); }
+  .fleet-dot.reconnecting { background: #fbbf24; }
+  .fleet-meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .fleet-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f3f4f6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fleet-sub {
+    font-size: 10.5px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+  .fleet-actions {
+    display: flex;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .fleet-mini-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #e5e7eb;
+    border-radius: 5px;
+    padding: 3px 6px;
+    font-size: 10.5px;
+    cursor: pointer;
+  }
+  .fleet-mini-btn:hover { background: rgba(255,255,255,0.18); }
 </style>
 </head>
 <body>
@@ -298,17 +368,17 @@
       <!-- 1. Connection Card -->
       <div class="card-group">
         <div class="card-title">
-          <span>1. Bluetooth Printer</span>
+          <span>1. Bluetooth Printer Fleet</span>
           <span id="btStatusText" style="color: #9ca3af; text-transform: none;">Not connected</span>
         </div>
 
         <div class="field-row" style="margin-bottom: 8px;">
-          <div class="field-label"><span>Connection Target</span></div>
+          <div class="field-label"><span>Add / Pair Printer Target</span></div>
           <select id="connTargetSelect" onchange="actionConnectionTargetChange()">
             <option value="auto">⚡ Auto-Discover (All Nearby Instax Link)</option>
             <option value="square">🔲 SQUARE Link (INSTAX-)</option>
             <option value="wide">🖼️ Link WIDE (INSTAX-)</option>
-            <option value="mini">📷 Mini Link 1 / 2 / 3 (INSTAX-)</option>
+            <option value="mini">📷 Mini Link 1 / 2 / 3 / Link+ (INSTAX-)</option>
             <option value="custom">✏️ Custom Name / Prefix...</option>
           </select>
         </div>
@@ -317,17 +387,30 @@
         </div>
 
         <div style="display: flex; gap: 6px;">
-          <button id="btnConnect" onclick="connectBluetooth()" style="flex: 1;">📡 Connect Instax</button>
-          <button class="secondary" id="btnDisconnect" onclick="disconnectBluetooth()" style="display: none; padding: 6px 10px;" title="Disconnect Bluetooth connection">🔌 Disconnect</button>
+          <button id="btnConnect" onclick="connectBluetooth()" style="flex: 1;">➕ Add / Connect Printer</button>
+          <button class="secondary" id="btnDisconnect" onclick="disconnectBluetooth()" style="display: none; padding: 6px 10px;" title="Disconnect active printer">🔌 Disconnect</button>
         </div>
 
-        <div style="display: flex; gap: 6px; margin-top: 6px;">
-          <button class="secondary" id="btnFlashLed" onclick="actionFlashLed()" title="Flash Rainbow LED on printer" style="flex: 1;">🌈 Flash LED</button>
-          <button class="secondary" id="btnStopLed" onclick="actionStopLed()" title="Stop LED loop" style="flex: 1;">🛑 Stop LED</button>
+        <div id="printerFleetList" class="fleet-list"></div>
+
+        <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 11px; color: var(--text-dim);">
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+            <input type="checkbox" id="chkAutoReconnect" checked onchange="renderFleetList()" />
+            <span>🔄 Auto-reconnect known printers when awake</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;" title="If active printer is busy or out of film, automatically print to another connected printer of the same format">
+            <input type="checkbox" id="chkPhotoboothFailover" checked />
+            <span>📸 Photobooth Pool (auto-failover if busy/empty)</span>
+          </label>
+        </div>
+
+        <div style="display: flex; gap: 6px; margin-top: 8px;">
+          <button class="secondary" id="btnFlashLed" onclick="actionFlashLed()" title="Flash Rainbow LED on active printer" style="flex: 1;">🌈 Flash LED</button>
+          <button class="secondary" id="btnStopLed" onclick="actionStopLed()" title="Stop LED loop on active printer" style="flex: 1;">🛑 Stop LED</button>
         </div>
 
         <div style="font-size: 11px; color: #fbbf24; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 6px; padding: 7px 9px; margin-top: 8px; line-height: 1.4;">
-          💡 <b>Bluetooth Tip:</b> Turn <b>OFF</b> Bluetooth on your phone/tablet. Instax printers can only pair with one device at a time and will hide if paired with your phone.
+          💡 <b>Multi-Printer Tip:</b> Click <b>➕ Add / Connect Printer</b> to keep SQUARE Link, Mini Link+, and Link WIDE connected at the same time in one tab. Turn <b>OFF</b> phone Bluetooth so printers stay visible to your computer.
         </div>
       </div>
 
@@ -929,6 +1012,11 @@ let pendingPromise = null;
 let bridgeActive = false;
 let bridgeConnected = false;
 let bridgeInfo = null;
+
+// Multi-Printer Fleet State
+const FLEET_STORAGE_KEY = 'instax_fleet_roster_v1';
+const printerFleet = new Map(); // id -> session object
+let activePrinterId = null;
 
 // Canvas & Image State
 const canvas = document.getElementById('photoCanvas');
@@ -4170,42 +4258,351 @@ function buildPacket(sidHi, sidLo, payload = new Uint8Array(0)) {
   return pkt;
 }
 
+function getActivePrinterSession() {
+  return activePrinterId ? (printerFleet.get(activePrinterId) || null) : null;
+}
+
+function syncActiveGlobals() {
+  const s = getActivePrinterSession();
+  btDevice = s ? s.device : null;
+  writeChar = s ? s.writeChar : null;
+  notifyChar = s ? s.notifyChar : null;
+}
+
+function persistFleetRoster() {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const items = [];
+    printerFleet.forEach(s => {
+      if (!s || !s.name) return;
+      items.push({
+        id: s.id,
+        name: s.name,
+        nickname: s.nickname || '',
+        model: s.model || 'square',
+        lastSeen: s.lastSeen || Date.now()
+      });
+    });
+    localStorage.setItem(FLEET_STORAGE_KEY, JSON.stringify(items));
+  } catch (_) {}
+}
+
+function loadFleetRosterFromStorage() {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const raw = localStorage.getItem(FLEET_STORAGE_KEY);
+    if (!raw) return;
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return;
+    arr.forEach(item => {
+      if (!item || !item.id) return;
+      if (!printerFleet.has(item.id)) {
+        printerFleet.set(item.id, {
+          id: item.id,
+          name: item.name || 'Instax Printer',
+          nickname: item.nickname || '',
+          model: item.model || 'square',
+          device: null,
+          writeChar: null,
+          notifyChar: null,
+          rxBuffer: new Uint8Array(0),
+          pendingPromise: null,
+          connected: false,
+          reconnecting: false,
+          reconnectAttempts: 0,
+          reconnectTimer: null,
+          film: null,
+          battery: null,
+          isCharging: false,
+          isCoverOpen: false,
+          busy: false,
+          lastSeen: item.lastSeen || Date.now(),
+          isBridge: Boolean(item.isBridge)
+        });
+      }
+    });
+  } catch (_) {}
+}
+
+function applyActivePrinterBadges(session) {
+  const badgeBattery = document.getElementById('badgeBattery');
+  const badgeFilm = document.getElementById('badgeFilm');
+  if (!session || !session.connected) {
+    if (badgeBattery) { badgeBattery.textContent = "Battery: —"; badgeBattery.className = "badge gray"; }
+    if (badgeFilm) { badgeFilm.textContent = "Film: —"; badgeFilm.className = "badge gray"; }
+    return;
+  }
+  if (badgeBattery && typeof session.battery === 'number') {
+    const pct = session.battery > 94 ? 100 : session.battery;
+    badgeBattery.textContent = `Battery: ${pct}%${session.isCharging ? " ⚡" : ""}`;
+    badgeBattery.className = session.isCharging || pct > 20 ? 'badge green' : 'badge orange';
+  }
+  if (badgeFilm && typeof session.film === 'number') {
+    if (session.isCoverOpen) {
+      badgeFilm.textContent = "Cover Open!";
+      badgeFilm.className = "badge orange";
+    } else {
+      badgeFilm.textContent = session.film > 0 ? `Film: ${session.film}/10` : 'Film: Empty!';
+      badgeFilm.className = session.film > 0 ? 'badge' : 'badge orange';
+    }
+  }
+}
+
 function updateConnectionUI(connected, deviceName = "") {
   const btnConnect = document.getElementById('btnConnect');
   const btnDisconnect = document.getElementById('btnDisconnect');
   const btStatusText = document.getElementById('btStatusText');
+  const connectedCount = Array.from(printerFleet.values()).filter(s => s.connected).length;
 
-  if (connected) {
+  if (connected || connectedCount > 0) {
     if (btnConnect) {
-      btnConnect.textContent = "Connected ✓ (Refresh)";
+      btnConnect.textContent = "➕ Add / Connect Printer";
       btnConnect.disabled = false;
     }
     if (btnDisconnect) btnDisconnect.style.display = "inline-flex";
     if (btStatusText) {
-      btStatusText.innerHTML = `<b style='color:#4ade80;'>Connected (${deviceName || 'Instax'})</b>`;
+      const active = getActivePrinterSession();
+      const label = (active && (active.nickname || active.name)) || deviceName || 'Instax';
+      const extra = connectedCount > 1 ? ` (+${connectedCount - 1} more)` : '';
+      btStatusText.innerHTML = `<b style='color:#4ade80;'>${label}${extra}</b>`;
     }
-    if (loadedImage) document.getElementById('btnPrint').disabled = false;
+    if (loadedImage && document.getElementById('btnPrint')) {
+      document.getElementById('btnPrint').disabled = false;
+    }
   } else {
     if (btnConnect) {
-      btnConnect.textContent = "📡 Connect Instax";
+      btnConnect.textContent = "➕ Add / Connect Printer";
       btnConnect.disabled = false;
     }
     if (btnDisconnect) btnDisconnect.style.display = "none";
     if (btStatusText) {
       btStatusText.innerHTML = `<b style='color:#ef4444;'>Disconnected</b>`;
     }
-    const badgeBattery = document.getElementById('badgeBattery');
-    if (badgeBattery) { badgeBattery.textContent = "Battery: —"; badgeBattery.className = "badge gray"; }
-    const badgeFilm = document.getElementById('badgeFilm');
-    if (badgeFilm) { badgeFilm.textContent = "Film: —"; badgeFilm.className = "badge gray"; }
+    applyActivePrinterBadges(null);
+  }
+  renderFleetList();
+}
+
+function renderFleetList() {
+  const listEl = document.getElementById('printerFleetList');
+  if (!listEl || typeof listEl.innerHTML === 'undefined') return;
+  if (printerFleet.size === 0) {
+    listEl.innerHTML = `<div style="font-size:11px; color:var(--text-dim); padding:4px 2px;">No printers paired yet. Click <b>➕ Add / Connect Printer</b> to pair SQUARE Link, Mini Link+, or Link WIDE.</div>`;
+    return;
+  }
+  const modelTag = { square: 'SQUARE', wide: 'WIDE', mini: 'MINI' };
+  listEl.innerHTML = '';
+  printerFleet.forEach((s, id) => {
+    const card = document.createElement('div');
+    card.className = 'fleet-item' + (id === activePrinterId ? ' active' : '');
+    card.onclick = () => selectFleetPrinter(id);
+
+    const dotClass = s.connected ? 'online' : (s.reconnecting ? 'reconnecting' : '');
+    const displayName = s.nickname ? `${s.nickname} (${s.name})` : s.name;
+    const fmt = modelTag[s.model] || 'INSTAX';
+    const filmTxt = typeof s.film === 'number' ? `Film ${s.film}/10` : (s.connected ? 'Ready' : (s.reconnecting ? 'Reconnecting...' : 'Remembered'));
+    const battTxt = typeof s.battery === 'number' ? ` • ${s.battery}%` : '';
+    const busyTxt = s.busy ? ' • 🖨️ Printing' : '';
+
+    const dot = document.createElement('span');
+    dot.className = `fleet-dot ${dotClass}`;
+
+    const meta = document.createElement('div');
+    meta.className = 'fleet-meta';
+    const nm = document.createElement('div');
+    nm.className = 'fleet-name';
+    nm.textContent = displayName;
+    const sub = document.createElement('div');
+    sub.className = 'fleet-sub';
+    sub.textContent = `${fmt} • ${filmTxt}${battTxt}${busyTxt}`;
+    meta.appendChild(nm);
+    meta.appendChild(sub);
+
+    const acts = document.createElement('div');
+    acts.className = 'fleet-actions';
+
+    if (!s.connected && !bridgeActive) {
+      const btnRe = document.createElement('button');
+      btnRe.type = 'button';
+      btnRe.className = 'fleet-mini-btn';
+      btnRe.title = 'Reconnect this printer';
+      btnRe.textContent = '⚡';
+      btnRe.onclick = (e) => { e.stopPropagation(); reconnectFleetPrinter(id); };
+      acts.appendChild(btnRe);
+    } else if (s.connected) {
+      const btnLed = document.createElement('button');
+      btnLed.type = 'button';
+      btnLed.className = 'fleet-mini-btn';
+      btnLed.title = 'Flash Rainbow LED to identify printer';
+      btnLed.textContent = '🌈';
+      btnLed.onclick = (e) => { e.stopPropagation(); actionFlashLed(s); };
+      acts.appendChild(btnLed);
+    }
+
+    const btnRename = document.createElement('button');
+    btnRename.type = 'button';
+    btnRename.className = 'fleet-mini-btn';
+    btnRename.title = 'Set custom booth nickname';
+    btnRename.textContent = '✏️';
+    btnRename.onclick = (e) => { e.stopPropagation(); renameFleetPrinter(id); };
+    acts.appendChild(btnRename);
+
+    const btnRem = document.createElement('button');
+    btnRem.type = 'button';
+    btnRem.className = 'fleet-mini-btn';
+    btnRem.title = s.connected ? 'Disconnect printer' : 'Forget remembered printer';
+    btnRem.textContent = s.connected ? '🔌' : '✕';
+    btnRem.onclick = (e) => {
+      e.stopPropagation();
+      if (s.connected) disconnectPrinterSession(id);
+      else forgetFleetPrinter(id);
+    };
+    acts.appendChild(btnRem);
+
+    card.appendChild(dot);
+    card.appendChild(meta);
+    card.appendChild(acts);
+    listEl.appendChild(card);
+  });
+}
+
+function renameFleetPrinter(id) {
+  const s = printerFleet.get(id);
+  if (!s) return;
+  const next = prompt(`Nickname for ${s.name} (e.g. "Booth Wide #1", leave blank to clear):`, s.nickname || '');
+  if (next === null) return;
+  s.nickname = next.trim();
+  persistFleetRoster();
+  updateConnectionUI(Boolean(getActivePrinterSession()?.connected), s.name);
+}
+
+function forgetFleetPrinter(id) {
+  const s = printerFleet.get(id);
+  if (!s) return;
+  if (s.reconnectTimer) { clearTimeout(s.reconnectTimer); s.reconnectTimer = null; }
+  printerFleet.delete(id);
+  if (activePrinterId === id) {
+    const firstOnline = Array.from(printerFleet.values()).find(x => x.connected);
+    activePrinterId = firstOnline ? firstOnline.id : null;
+  }
+  syncActiveGlobals();
+  persistFleetRoster();
+  updateConnectionUI(Boolean(getActivePrinterSession()?.connected));
+}
+
+async function selectFleetPrinter(id) {
+  const s = printerFleet.get(id);
+  if (!s) return;
+  activePrinterId = id;
+  syncActiveGlobals();
+  if (s.model && document.getElementById('modelSelect')) {
+    document.getElementById('modelSelect').value = s.model;
+    actionModelChange();
+  }
+  applyActivePrinterBadges(s);
+  updateConnectionUI(s.connected, s.name);
+  log(`Switched active printer to ${s.nickname || s.name} (${(s.model || 'square').toUpperCase()})`);
+  if (!s.connected && !bridgeActive) {
+    await reconnectFleetPrinter(id);
   }
 }
 
-function onDeviceDisconnected() {
-  log("Printer connection closed / offline.");
-  writeChar = null;
-  notifyChar = null;
-  updateConnectionUI(false);
+async function reconnectFleetPrinter(id) {
+  const s = printerFleet.get(id);
+  if (!s || s.connected) return;
+  if (s.device && s.device.gatt) {
+    await connectPrinterSession(s, { silent: false });
+    return;
+  }
+  // Fallback if getDevices() wasn't authorized yet: open pre-filtered picker for exact printer name
+  if (navigator.bluetooth && navigator.bluetooth.requestDevice) {
+    try {
+      const filters = s.name && s.name !== 'Instax Printer'
+        ? [{ name: s.name }, { namePrefix: s.name.slice(0, 12) }]
+        : [{ namePrefix: 'INSTAX' }];
+      const dev = await navigator.bluetooth.requestDevice({ filters, optionalServices: [SERVICE_UUID] });
+      s.device = dev;
+      if (dev.id !== s.id) {
+        printerFleet.delete(s.id);
+        s.id = dev.id;
+        printerFleet.set(s.id, s);
+      }
+      activePrinterId = s.id;
+      await connectPrinterSession(s, { silent: false });
+    } catch (err) {
+      log(`Reconnect cancelled/failed for ${s.name}: ${err.message || err}`);
+    }
+  }
+}
+
+function scheduleAutoReconnect(session) {
+  const autoChk = document.getElementById('chkAutoReconnect');
+  if (!session || session.connected || !session.device || (autoChk && !autoChk.checked)) return;
+  if (session.reconnectTimer) return;
+  const delays = [2000, 4000, 8000, 15000];
+  const waitMs = delays[Math.min(session.reconnectAttempts || 0, delays.length - 1)];
+  session.reconnecting = true;
+  renderFleetList();
+  session.reconnectTimer = setTimeout(async () => {
+    session.reconnectTimer = null;
+    if (session.connected) return;
+    session.reconnectAttempts = (session.reconnectAttempts || 0) + 1;
+    try {
+      await connectPrinterSession(session, { silent: true });
+      session.reconnectAttempts = 0;
+      session.reconnecting = false;
+      log(`🔄 Auto-reconnected to ${session.nickname || session.name}!`);
+    } catch (_) {
+      session.reconnecting = false;
+      if (session.reconnectAttempts < 6) {
+        scheduleAutoReconnect(session);
+      } else {
+        renderFleetList();
+      }
+    }
+  }, waitMs);
+}
+
+function onDeviceDisconnected(eventOrSession) {
+  let session = null;
+  if (eventOrSession && eventOrSession.target && eventOrSession.target.id) {
+    session = printerFleet.get(eventOrSession.target.id) || null;
+  } else if (eventOrSession && eventOrSession.id) {
+    session = eventOrSession;
+  } else {
+    session = getActivePrinterSession();
+  }
+  if (!session) return;
+  session.connected = false;
+  session.writeChar = null;
+  session.notifyChar = null;
+  session.busy = false;
+  log(`Printer ${session.nickname || session.name} disconnected / sleeping.`);
+  syncActiveGlobals();
+  updateConnectionUI(Boolean(getActivePrinterSession()?.connected));
+  scheduleAutoReconnect(session);
+}
+
+async function disconnectPrinterSession(id) {
+  const s = printerFleet.get(id);
+  if (!s) return;
+  if (s.reconnectTimer) { clearTimeout(s.reconnectTimer); s.reconnectTimer = null; }
+  s.reconnecting = false;
+  try {
+    if (s.device && s.device.gatt && s.device.gatt.connected) {
+      s.device.gatt.disconnect();
+    }
+  } catch (e) {
+    console.warn("Disconnect error:", e);
+  } finally {
+    s.connected = false;
+    s.writeChar = null;
+    s.notifyChar = null;
+    s.busy = false;
+    syncActiveGlobals();
+    updateConnectionUI(Boolean(getActivePrinterSession()?.connected));
+    log(`🔌 Disconnected from ${s.nickname || s.name}.`);
+  }
 }
 
 async function disconnectBluetooth() {
@@ -4213,6 +4610,11 @@ async function disconnectBluetooth() {
     if (bridgeConnected) {
       await fetch(`${getBridgeBase()}/api/disconnect`, { method: 'POST' }).catch(() => {});
       bridgeConnected = false;
+    }
+    const active = getActivePrinterSession();
+    if (active) {
+      await disconnectPrinterSession(active.id);
+      return;
     }
     if (btDevice && btDevice.gatt && btDevice.gatt.connected) {
       btDevice.gatt.disconnect();
@@ -4223,46 +4625,69 @@ async function disconnectBluetooth() {
     writeChar = null;
     notifyChar = null;
     updateConnectionUI(false);
-    log("🔌 Disconnected from printer.");
   }
 }
 
 function applyBridgeStatusUI(st) {
   if (!st || !st.ok) return;
   bridgeConnected = true;
-  updateConnectionUI(true, st.deviceName || 'Instax');
+  const devName = st.deviceName || 'Instax';
+  const bridgeId = `bridge:${devName}`;
+  let s = printerFleet.get(bridgeId);
+  if (!s) {
+    s = {
+      id: bridgeId,
+      name: devName,
+      nickname: '',
+      model: 'square',
+      device: null,
+      writeChar: null,
+      notifyChar: null,
+      rxBuffer: new Uint8Array(0),
+      pendingPromise: null,
+      connected: true,
+      reconnecting: false,
+      reconnectAttempts: 0,
+      reconnectTimer: null,
+      film: null,
+      battery: null,
+      isCharging: false,
+      isCoverOpen: false,
+      busy: false,
+      lastSeen: Date.now(),
+      isBridge: true
+    };
+    printerFleet.set(bridgeId, s);
+  }
+  s.connected = true;
+  activePrinterId = bridgeId;
+
   const w = st.width || 0;
   const h = st.height || 0;
   if (w === 1260 || h === 840 || (w === 800 && h === 1260) || (w === 1260 && h === 800)) {
-    document.getElementById('modelSelect').value = 'wide';
-    actionModelChange();
+    s.model = 'wide';
   } else if (w === 800 && h === 800) {
-    document.getElementById('modelSelect').value = 'square';
-    actionModelChange();
+    s.model = 'square';
   } else if (w === 600 || h === 600 || (w === 600 && h === 800) || (w === 800 && h === 600)) {
-    document.getElementById('modelSelect').value = 'mini';
-    actionModelChange();
+    s.model = 'mini';
   }
+  document.getElementById('modelSelect').value = s.model;
+  actionModelChange();
+
   if (typeof st.batteryPercent === 'number') {
-    const pct = st.batteryPercent > 94 ? 100 : st.batteryPercent;
-    const isCharging = Boolean(st.isCharging);
-    const badge = document.getElementById('badgeBattery');
-    badge.textContent = `Battery: ${pct}%${isCharging ? " ⚡" : ""}`;
-    badge.className = isCharging || pct > 20 ? 'badge green' : 'badge orange';
-    log(`[Wi-Fi Bridge] Battery: ${pct}% (${isCharging ? 'Charging' : 'Discharging'})`);
+    s.battery = st.batteryPercent > 94 ? 100 : st.batteryPercent;
+    s.isCharging = Boolean(st.isCharging);
+    log(`[Wi-Fi Bridge] Battery: ${s.battery}% (${s.isCharging ? 'Charging' : 'Discharging'})`);
   }
   if (typeof st.filmRemaining === 'number') {
-    const film = st.filmRemaining;
-    const badge = document.getElementById('badgeFilm');
-    badge.textContent = film > 0 ? `Film: ${film}/10` : 'Film: Empty!';
-    badge.className = film > 0 ? 'badge' : 'badge orange';
-    log(`[Wi-Fi Bridge] Film remaining: ${film}/10 sheets`);
-    if (st.isCoverOpen) {
-      log("⚠️ Warning: Printer back cover is OPEN!");
-      badge.textContent = "Cover Open!";
-      badge.className = "badge orange";
-    }
+    s.film = st.filmRemaining;
+    s.isCoverOpen = Boolean(st.isCoverOpen);
+    log(`[Wi-Fi Bridge] Film remaining: ${s.film}/10 sheets`);
+    if (s.isCoverOpen) log("⚠️ Warning: Printer back cover is OPEN!");
   }
+  persistFleetRoster();
+  applyActivePrinterBadges(s);
+  updateConnectionUI(true, devName);
   if (loadedImage) {
     document.getElementById('btnPrint').disabled = false;
   }
@@ -4301,37 +4726,139 @@ function getSelectedDeviceTarget() {
   return "INSTAX-";
 }
 
-async function refreshKnownBluetoothDevices() {
+async function refreshKnownBluetoothDevices(autoConnect = false) {
   if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
   try {
     const devices = await navigator.bluetooth.getDevices();
     if (!Array.isArray(devices) || devices.length === 0) return;
     knownBluetoothDevices = devices;
     const sel = document.getElementById('connTargetSelect');
-    if (!sel) return;
-
-    let optGroup = document.getElementById('pairedDevicesGroup');
-    if (!optGroup) {
-      optGroup = document.createElement('optgroup');
-      optGroup.id = 'pairedDevicesGroup';
-      optGroup.label = 'Paired / Known Printers';
-      sel.insertBefore(optGroup, sel.firstChild);
+    if (sel) {
+      let optGroup = document.getElementById('pairedDevicesGroup');
+      if (!optGroup) {
+        optGroup = document.createElement('optgroup');
+        optGroup.id = 'pairedDevicesGroup';
+        optGroup.label = 'Paired / Known Printers';
+        sel.insertBefore(optGroup, sel.firstChild);
+      }
+      optGroup.innerHTML = '';
+      devices.forEach(dev => {
+        const opt = document.createElement('option');
+        opt.value = `paired:${dev.id}`;
+        opt.textContent = `⭐ Reconnect: ${dev.name || 'Instax Printer'}`;
+        optGroup.appendChild(opt);
+      });
     }
-    optGroup.innerHTML = '';
-    devices.forEach(dev => {
-      const opt = document.createElement('option');
-      opt.value = `paired:${dev.id}`;
-      opt.textContent = `⭐ Reconnect: ${dev.name || 'Instax Printer'}`;
-      optGroup.appendChild(opt);
-    });
+
+    for (const dev of devices) {
+      let s = printerFleet.get(dev.id);
+      if (!s) {
+        // Check if this device was saved in localStorage by name/id
+        const byName = Array.from(printerFleet.values()).find(x => x.name === dev.name && !x.device);
+        if (byName) {
+          printerFleet.delete(byName.id);
+          byName.id = dev.id;
+          byName.device = dev;
+          printerFleet.set(dev.id, byName);
+          s = byName;
+        } else {
+          s = {
+            id: dev.id,
+            name: dev.name || 'Instax Printer',
+            nickname: '',
+            model: 'square',
+            device: dev,
+            writeChar: null,
+            notifyChar: null,
+            rxBuffer: new Uint8Array(0),
+            pendingPromise: null,
+            connected: false,
+            reconnecting: false,
+            reconnectAttempts: 0,
+            reconnectTimer: null,
+            film: null,
+            battery: null,
+            isCharging: false,
+            isCoverOpen: false,
+            busy: false,
+            lastSeen: Date.now(),
+            isBridge: false
+          };
+          printerFleet.set(dev.id, s);
+        }
+      } else {
+        s.device = dev;
+      }
+
+      if (autoConnect && !s.connected) {
+        const autoChk = document.getElementById('chkAutoReconnect');
+        if (!autoChk || autoChk.checked) {
+          connectPrinterSession(s, { silent: true }).catch(() => {
+            if (typeof dev.watchAdvertisements === 'function') {
+              try {
+                dev.addEventListener('advertisementreceived', () => {
+                  if (!s.connected) connectPrinterSession(s, { silent: true }).catch(() => {});
+                }, { once: true });
+                dev.watchAdvertisements().catch(() => {});
+              } catch (_) {}
+            }
+          });
+        }
+      }
+    }
+    persistFleetRoster();
+    renderFleetList();
   } catch (_) {}
+}
+
+async function connectPrinterSession(session, opts = {}) {
+  const dev = session.device;
+  if (!dev || !dev.gatt) throw new Error("No GATT handle for " + session.name);
+  if (!opts.silent) log(`Connecting to GATT Server on ${session.nickname || session.name}...`);
+
+  const server = await dev.gatt.connect();
+  const service = await server.getPrimaryService(SERVICE_UUID);
+  const wChar = await service.getCharacteristic(WRITE_UUID);
+  const nChar = await service.getCharacteristic(NOTIFY_UUID);
+
+  session.writeChar = wChar;
+  session.notifyChar = nChar;
+  session.rxBuffer = new Uint8Array(0);
+  session.connected = true;
+  session.reconnecting = false;
+  session.reconnectAttempts = 0;
+  session.lastSeen = Date.now();
+
+  if (session._notifyHandler) {
+    nChar.removeEventListener('characteristicvaluechanged', session._notifyHandler);
+  }
+  session._notifyHandler = (event) => handleNotifyForSession(session, event);
+  nChar.addEventListener('characteristicvaluechanged', session._notifyHandler);
+  await nChar.startNotifications();
+
+  if (session._discHandler) {
+    dev.removeEventListener('gattserverdisconnected', session._discHandler);
+  }
+  session._discHandler = () => onDeviceDisconnected(session);
+  dev.addEventListener('gattserverdisconnected', session._discHandler);
+
+  if (!activePrinterId || activePrinterId === session.id || !getActivePrinterSession()?.connected) {
+    activePrinterId = session.id;
+  }
+  syncActiveGlobals();
+  persistFleetRoster();
+  updateConnectionUI(true, session.name);
+
+  await queryPrinterStatus(session);
+  if (loadedImage) document.getElementById('btnPrint').disabled = false;
+  return session;
 }
 
 async function connectBluetooth() {
   if (bridgeActive) {
     try {
       const targetDev = getSelectedDeviceTarget();
-      log(`[Wi-Fi Bridge] Querying Instax printer (${targetDev}) via computer Bluetooth...`);
+      log(`[Wi-Fi Bridge] Scanning & querying Instax printer (${targetDev}) via computer Bluetooth...`);
       document.getElementById('btStatusText').innerHTML = `<span style='color:#fbbf24;'>Scanning via Wi-Fi Bridge...</span>`;
       const resp = await fetch(`/api/status?device=${encodeURIComponent(targetDev)}`);
       const data = await resp.json();
@@ -4378,28 +4905,23 @@ async function connectBluetooth() {
     if (targetVal.startsWith('paired:')) {
       const devId = targetVal.replace('paired:', '');
       chosenDevice = knownBluetoothDevices.find(d => d.id === devId);
-      if (chosenDevice) {
-        log(`Reconnecting directly to paired device: ${chosenDevice.name || 'Instax'}...`);
-        btDevice = chosenDevice;
-      }
     }
 
-    if (!btDevice) {
-      log("Scanning for nearby Instax printers...");
+    if (!chosenDevice) {
+      log("Scanning for nearby Instax printer to add to Fleet...");
       let filterList = [{ namePrefix: "INSTAX" }, { namePrefix: "instax" }];
       if (targetVal === 'custom') {
         const cust = document.getElementById('customDevicePrefix') ? document.getElementById('customDevicePrefix').value.trim() : '';
         if (cust) filterList = [{ namePrefix: cust }];
       }
       try {
-        btDevice = await navigator.bluetooth.requestDevice({
+        chosenDevice = await navigator.bluetooth.requestDevice({
           filters: filterList,
           optionalServices: [SERVICE_UUID]
         });
       } catch (filterErr) {
-        // Fallback for iOS Bluefy / WebBLE browsers if multiple namePrefix filters aren't supported
         if (filterErr.name === 'TypeError') {
-          btDevice = await navigator.bluetooth.requestDevice({
+          chosenDevice = await navigator.bluetooth.requestDevice({
             filters: [{ namePrefix: "INSTAX" }],
             optionalServices: [SERVICE_UUID]
           });
@@ -4409,26 +4931,48 @@ async function connectBluetooth() {
       }
     }
 
-    log(`Connecting to GATT Server on ${btDevice.name || 'Instax Printer'}...`);
-    const server = await btDevice.gatt.connect();
-    const service = await server.getPrimaryService(SERVICE_UUID);
-    writeChar = await service.getCharacteristic(WRITE_UUID);
-    notifyChar = await service.getCharacteristic(NOTIFY_UUID);
+    let session = printerFleet.get(chosenDevice.id);
+    if (!session) {
+      const byName = Array.from(printerFleet.values()).find(x => x.name === (chosenDevice.name || 'Instax Printer') && !x.device);
+      if (byName) {
+        printerFleet.delete(byName.id);
+        byName.id = chosenDevice.id;
+        byName.device = chosenDevice;
+        printerFleet.set(chosenDevice.id, byName);
+        session = byName;
+      } else {
+        session = {
+          id: chosenDevice.id,
+          name: chosenDevice.name || 'Instax Printer',
+          nickname: '',
+          model: targetVal === 'wide' ? 'wide' : (targetVal === 'mini' ? 'mini' : 'square'),
+          device: chosenDevice,
+          writeChar: null,
+          notifyChar: null,
+          rxBuffer: new Uint8Array(0),
+          pendingPromise: null,
+          connected: false,
+          reconnecting: false,
+          reconnectAttempts: 0,
+          reconnectTimer: null,
+          film: null,
+          battery: null,
+          isCharging: false,
+          isCoverOpen: false,
+          busy: false,
+          lastSeen: Date.now(),
+          isBridge: false
+        };
+        printerFleet.set(chosenDevice.id, session);
+      }
+    } else {
+      session.device = chosenDevice;
+    }
 
-    // Attach event listener first before starting notifications
-    notifyChar.addEventListener('characteristicvaluechanged', handleNotify);
-    await notifyChar.startNotifications();
-
-    btDevice.removeEventListener('gattserverdisconnected', onDeviceDisconnected);
-    btDevice.addEventListener('gattserverdisconnected', onDeviceDisconnected);
-    updateConnectionUI(true, btDevice.name || 'Instax');
-
-    refreshKnownBluetoothDevices();
-
-    log("GATT channel open. Querying printer status...");
-    await queryPrinterStatus();
-
-    if (loadedImage) document.getElementById('btnPrint').disabled = false;
+    activePrinterId = session.id;
+    await connectPrinterSession(session, { silent: false });
+    await refreshKnownBluetoothDevices(false);
+    log(`✅ ${session.nickname || session.name} ready in Fleet (${Array.from(printerFleet.values()).filter(x => x.connected).length} connected).`);
   } catch (err) {
     log("Connection failed: " + err);
     let extra = "";
@@ -4439,82 +4983,85 @@ async function connectBluetooth() {
   }
 }
 
-function handleNotify(event) {
+function handleNotifyForSession(session, event) {
   const dv = event.target.value;
   if (!dv) return;
   const val = dv.buffer ? new Uint8Array(dv.buffer, dv.byteOffset || 0, dv.byteLength) : new Uint8Array(dv);
-  const newBuf = new Uint8Array(rxBuffer.length + val.length);
-  newBuf.set(rxBuffer);
-  newBuf.set(val, rxBuffer.length);
-  rxBuffer = newBuf;
+  const newBuf = new Uint8Array(session.rxBuffer.length + val.length);
+  newBuf.set(session.rxBuffer);
+  newBuf.set(val, session.rxBuffer.length);
+  session.rxBuffer = newBuf;
 
-  while (rxBuffer.length >= 8) {
-    if (rxBuffer[0] !== 0x61 || rxBuffer[1] !== 0x42) {
+  while (session.rxBuffer.length >= 8) {
+    if (session.rxBuffer[0] !== 0x61 || session.rxBuffer[1] !== 0x42) {
       let idx = -1;
-      for (let i = 0; i < rxBuffer.length - 1; i++) {
-        if (rxBuffer[i] === 0x61 && rxBuffer[i+1] === 0x42) {
+      for (let i = 0; i < session.rxBuffer.length - 1; i++) {
+        if (session.rxBuffer[i] === 0x61 && session.rxBuffer[i+1] === 0x42) {
           idx = i;
           break;
         }
       }
       if (idx === -1) {
-        rxBuffer = new Uint8Array(0);
+        session.rxBuffer = new Uint8Array(0);
         return;
       }
-      rxBuffer = rxBuffer.slice(idx);
-      if (rxBuffer.length < 8) return;
+      session.rxBuffer = session.rxBuffer.slice(idx);
+      if (session.rxBuffer.length < 8) return;
     }
 
-    const len = (rxBuffer[2] << 8) | rxBuffer[3];
-    if (rxBuffer.length < len) return;
+    const len = (session.rxBuffer[2] << 8) | session.rxBuffer[3];
+    if (session.rxBuffer.length < len) return;
 
-    const pkt = rxBuffer.slice(0, len);
-    rxBuffer = rxBuffer.slice(len);
+    const pkt = session.rxBuffer.slice(0, len);
+    session.rxBuffer = session.rxBuffer.slice(len);
 
     const sid = [pkt[4], pkt[5]];
     const resCode = pkt[6];
     const payload = len > 8 ? pkt.slice(7, -1) : new Uint8Array(0);
 
     const hexSample = Array.from(payload.slice(0, 8)).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
-    log(`[RX] <- SID(${sid[0]},${sid[1]}) Code=0x${resCode.toString(16)} (${payload.length}B) [${hexSample}]`);
+    log(`[RX ${session.name}] <- SID(${sid[0]},${sid[1]}) Code=0x${resCode.toString(16)} (${payload.length}B) [${hexSample}]`);
 
-    if (pendingPromise && (pendingPromise.sid[0] === sid[0] && pendingPromise.sid[1] === sid[1])) {
-      pendingPromise.resolve({ sid, resCode, payload });
-      pendingPromise = null;
+    if (session.pendingPromise && (session.pendingPromise.sid[0] === sid[0] && session.pendingPromise.sid[1] === sid[1])) {
+      session.pendingPromise.resolve({ sid, resCode, payload });
+      session.pendingPromise = null;
     }
   }
 }
 
-async function sendCmd(sidHi, sidLo, payload = new Uint8Array(0), timeoutMs = 10000) {
+async function sendCmdFor(session, sidHi, sidLo, payload = new Uint8Array(0), timeoutMs = 10000) {
+  const wc = session ? session.writeChar : writeChar;
+  if (!wc) throw new Error("Printer not connected");
   const pkt = buildPacket(sidHi, sidLo, payload);
   const hexSample = Array.from(pkt.slice(0, 8)).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
-  log(`[TX] -> SID(${sidHi},${sidLo}) (${pkt.length}B) [${hexSample}]`);
+  log(`[TX ${session ? session.name : 'Instax'}] -> SID(${sidHi},${sidLo}) (${pkt.length}B) [${hexSample}]`);
 
   const promise = new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
-      if (pendingPromise && pendingPromise.reject === reject) {
-        pendingPromise = null;
+      if (session && session.pendingPromise && session.pendingPromise.reject === reject) {
+        session.pendingPromise = null;
         reject(new Error(`Timeout waiting for SID(${sidHi},${sidLo})`));
       }
     }, timeoutMs);
-    pendingPromise = {
-      sid: [sidHi, sidLo],
-      resolve: (val) => { clearTimeout(timer); resolve(val); },
-      reject: (err) => { clearTimeout(timer); reject(err); }
-    };
+    if (session) {
+      session.pendingPromise = {
+        sid: [sidHi, sidLo],
+        resolve: (val) => { clearTimeout(timer); resolve(val); },
+        reject: (err) => { clearTimeout(timer); reject(err); }
+      };
+    }
   });
 
-  // MTU slicing (compatible with Desktop Chrome/Edge/Brave AND iOS Bluefy/WebBLE)
   const mtu = 180;
   for (let offset = 0; offset < pkt.length; offset += mtu) {
     const slice = pkt.slice(offset, offset + mtu);
-    const props = writeChar.properties;
-    if (typeof writeChar.writeValueWithoutResponse === 'function' && (!props || props.writeWithoutResponse)) {
-      await writeChar.writeValueWithoutResponse(slice);
-    } else if (typeof writeChar.writeValueWithResponse === 'function' && (!props || props.write)) {
-      await writeChar.writeValueWithResponse(slice);
-    } else if (typeof writeChar.writeValue === 'function') {
-      await writeChar.writeValue(slice);
+    const props = wc.properties;
+    if (typeof wc.writeValueWithoutResponse === 'function' && (!props || props.writeWithoutResponse)) {
+      await wc.writeValueWithoutResponse(slice);
+    } else if (typeof wc.writeValueWithResponse === 'function' && (!props || props.write)) {
+      await wc.writeValueWithResponse(slice);
+    } else if (typeof wc.writeValue === 'function') {
+      await wc.writeValue(slice);
     }
     await new Promise(r => setTimeout(r, 6));
   }
@@ -4522,23 +5069,31 @@ async function sendCmd(sidHi, sidLo, payload = new Uint8Array(0), timeoutMs = 10
   return promise;
 }
 
-async function queryPrinterStatus() {
+async function sendCmd(sidHi, sidLo, payload = new Uint8Array(0), timeoutMs = 10000) {
+  return sendCmdFor(getActivePrinterSession(), sidHi, sidLo, payload, timeoutMs);
+}
+
+async function queryPrinterStatus(targetSession = null) {
+  const session = targetSession || getActivePrinterSession();
+  if (!session || !session.writeChar) return;
+
   // 1. SupportFunctionInfo: Image specs (0x00)
   try {
-    const imgInfo = await sendCmd(0x00, 0x02, new Uint8Array([0x00]), 3500);
+    const imgInfo = await sendCmdFor(session, 0x00, 0x02, new Uint8Array([0x00]), 3500);
     if (imgInfo.resCode === 0 && imgInfo.payload.length >= 5) {
       const p = imgInfo.payload;
       const w = (p[1] << 8) | p[2];
       const h = (p[3] << 8) | p[4];
-      log(`Printer Resolution: ${w} × ${h} px`);
+      log(`[${session.name}] Resolution: ${w} × ${h} px`);
       if (w === 1260 || h === 840 || (w === 800 && h === 1260) || (w === 1260 && h === 800)) {
-        document.getElementById('modelSelect').value = 'wide';
-        actionModelChange();
+        session.model = 'wide';
       } else if (w === 800 && h === 800) {
-        document.getElementById('modelSelect').value = 'square';
-        actionModelChange();
+        session.model = 'square';
       } else if (w === 600 || h === 600 || (w === 600 && h === 800) || (w === 800 && h === 600)) {
-        document.getElementById('modelSelect').value = 'mini';
+        session.model = 'mini';
+      }
+      if (session.id === activePrinterId) {
+        document.getElementById('modelSelect').value = session.model;
         actionModelChange();
       }
     }
@@ -4548,17 +5103,16 @@ async function queryPrinterStatus() {
 
   // 2. Battery Info (0x01)
   try {
-    const battInfo = await sendCmd(0x00, 0x02, new Uint8Array([0x01]), 3500);
+    const battInfo = await sendCmdFor(session, 0x00, 0x02, new Uint8Array([0x01]), 3500);
     if (battInfo.resCode === 0 && battInfo.payload.length >= 2) {
       const b1 = battInfo.payload[1];
       const lvl = b1 & 0x07;
       const isCharging = ((b1 >> 3) & 0x01) === 1;
       let pct = battInfo.payload.length >= 3 ? battInfo.payload[2] : (lvl * 25);
       if (pct > 94) pct = 100;
-      const badge = document.getElementById('badgeBattery');
-      badge.textContent = `Battery: ${pct}%${isCharging ? " ⚡" : ""}`;
-      badge.className = isCharging || pct > 20 ? 'badge green' : 'badge orange';
-      log(`Battery: ${pct}% (Level ${lvl}, ${isCharging ? 'Charging' : 'Discharging'})`);
+      session.battery = pct;
+      session.isCharging = isCharging;
+      log(`[${session.name}] Battery: ${pct}% (Level ${lvl}, ${isCharging ? 'Charging' : 'Discharging'})`);
     }
   } catch (err) {
     log("Battery query: " + err.message);
@@ -4566,65 +5120,56 @@ async function queryPrinterStatus() {
 
   // 3. Printer Info & Film remaining (0x02)
   try {
-    const prtInfo = await sendCmd(0x00, 0x02, new Uint8Array([0x02]), 3500);
+    const prtInfo = await sendCmdFor(session, 0x00, 0x02, new Uint8Array([0x02]), 3500);
     if (prtInfo.resCode === 0 && prtInfo.payload.length >= 2) {
       const film = prtInfo.payload[1] & 0x0F;
-      const badge = document.getElementById('badgeFilm');
-      badge.textContent = film > 0 ? `Film: ${film}/10` : 'Film: Empty!';
-      badge.className = film > 0 ? 'badge' : 'badge orange';
-      log(`Film remaining: ${film}/10 sheets`);
-
-      if (prtInfo.payload.length >= 3) {
-        const isCoverOpen = (prtInfo.payload[2] & 0x01) === 1;
-        if (isCoverOpen) {
-          log("⚠️ Warning: Printer back cover is OPEN!");
-          badge.textContent = "Cover Open!";
-          badge.className = "badge orange";
-        }
-      }
+      session.film = film;
+      session.isCoverOpen = prtInfo.payload.length >= 3 ? ((prtInfo.payload[2] & 0x01) === 1) : false;
+      log(`[${session.name}] Film remaining: ${film}/10 sheets`);
+      if (session.isCoverOpen) log(`⚠️ Warning: ${session.name} back cover is OPEN!`);
     }
   } catch (err) {
     log("Film query: " + err.message);
   }
+
+  persistFleetRoster();
+  if (session.id === activePrinterId) {
+    applyActivePrinterBadges(session);
+  }
+  renderFleetList();
 }
 
-async function actionFlashLed() {
+async function actionFlashLed(targetSession = null) {
+  const session = targetSession || getActivePrinterSession();
   if (bridgeActive) {
     try {
-      const dev = getSelectedDeviceTarget();
+      const dev = (session && session.name) || getSelectedDeviceTarget();
       await fetch('/api/flash-led', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ device: dev || undefined })
       });
-      log("[Wi-Fi Bridge] LED flashing rainbow sequence sent.");
+      log(`[Wi-Fi Bridge] LED flashing rainbow sequence sent to ${dev}.`);
     } catch (e) {
       log("[Wi-Fi Bridge] Flash LED error: " + e.message);
     }
     return;
   }
-  if (!writeChar) {
+  if (!session || !session.writeChar) {
     log("⚠️ Connect to printer first before flashing LED.");
     return;
   }
   try {
     const rainbowPayload = new Uint8Array([
-      0x00, // when = 0 (now)
-      0x06, // color_count = 6
-      0x0F, // speed = 15 (~150ms per step)
-      0x00, // repeat = 0 (play ONCE)
-      0x00, 0x00, 0xFF, // Red (BGR)
-      0x00, 0x7F, 0xFF, // Orange (BGR)
-      0x00, 0xFF, 0xFF, // Yellow (BGR)
-      0x00, 0xFF, 0x00, // Green (BGR)
-      0xFF, 0x00, 0x00, // Blue (BGR)
-      0xFF, 0x00, 0x8B  // Violet (BGR)
+      0x00, 0x06, 0x0F, 0x00,
+      0x00, 0x00, 0xFF, 0x00, 0x7F, 0xFF, 0x00, 0xFF, 0xFF,
+      0x00, 0xFF, 0x00, 0xFF, 0x00, 0x00, 0xFF, 0x00, 0x8B
     ]);
-    await sendCmd(0x30, 0x01, rainbowPayload, 4000);
-    log("🌈 Rainbow LED flashed successfully.");
+    await sendCmdFor(session, 0x30, 0x01, rainbowPayload, 4000);
+    log(`🌈 Rainbow LED flashed on ${session.nickname || session.name}.`);
     setTimeout(async () => {
       try {
-        await sendCmd(0x30, 0x01, new Uint8Array([0x00, 0x01, 0x05, 0x00, 0x00, 0x00, 0x00]), 2000);
+        await sendCmdFor(session, 0x30, 0x01, new Uint8Array([0x00, 0x01, 0x05, 0x00, 0x00, 0x00, 0x00]), 2000);
       } catch (_) {}
     }, 1500);
   } catch (err) {
@@ -4633,6 +5178,7 @@ async function actionFlashLed() {
 }
 
 async function actionStopLed() {
+  const session = getActivePrinterSession();
   if (bridgeActive) {
     try {
       await fetch('/api/stop-led', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
@@ -4642,8 +5188,8 @@ async function actionStopLed() {
     }
     return;
   }
-  if (!writeChar) return;
-  await sendCmd(0x30, 0x01, new Uint8Array([0x00, 0x01, 0x05, 0x00, 0x00, 0x00, 0x00]));
+  if (!session || !session.writeChar) return;
+  await sendCmdFor(session, 0x30, 0x01, new Uint8Array([0x00, 0x01, 0x05, 0x00, 0x00, 0x00, 0x00]));
   log("LED loop stopped.");
 }
 
@@ -4661,9 +5207,29 @@ async function compressToBudget(maxBytes) {
   return blob;
 }
 
+function pickPrintTargetSession(model) {
+  let target = getActivePrinterSession();
+  const usePool = document.getElementById('chkPhotoboothFailover')?.checked;
+  if (!usePool) return target;
+
+  const isUnavailable = (s) => !s || !s.connected || s.busy || s.isCoverOpen || s.film === 0;
+  if (isUnavailable(target)) {
+    const fallback = Array.from(printerFleet.values()).find(
+      s => s.connected && !s.busy && !s.isCoverOpen && s.film !== 0 && s.model === model
+    );
+    if (fallback) {
+      log(`📸 Photobooth Auto-Failover: Routing print to ${fallback.nickname || fallback.name}!`);
+      return fallback;
+    }
+  }
+  return target;
+}
+
 async function printPhoto() {
-  if ((!writeChar && !bridgeActive && !bridgeConnected) || !loadedImage) return;
+  const targetSession = pickPrintTargetSession(document.getElementById('modelSelect').value);
+  if ((!targetSession?.writeChar && !writeChar && !bridgeActive && !bridgeConnected) || !loadedImage) return;
   document.getElementById('btnPrint').disabled = true;
+  if (targetSession) { targetSession.busy = true; renderFleetList(); }
   const statusLbl = document.getElementById('statusLabel');
   const bar = document.getElementById('progressFill');
 
@@ -4716,6 +5282,7 @@ async function printPhoto() {
             image_base64: b64DataUrl,
             model: model,
             mode: mode,
+            device: (targetSession && targetSession.name) || getSelectedDeviceTarget(),
             dry_run: isDryRun
           })
         });
@@ -4759,7 +5326,7 @@ async function printPhoto() {
       (totSz >> 24) & 0xFF, (totSz >> 16) & 0xFF, (totSz >> 8) & 0xFF, totSz & 0xFF
     ]);
 
-    const startResp = await sendCmd(0x10, 0x00, startPayload, 12000);
+    const startResp = await sendCmdFor(targetSession, 0x10, 0x00, startPayload, 12000);
     if (startResp.resCode !== 0) throw new Error(`PRINT_START rejected (code 0x${startResp.resCode.toString(16)})`);
 
     let frameSize = 1808;
@@ -4770,7 +5337,7 @@ async function printPhoto() {
     }
 
     const totalChunks = Math.ceil(jpegBytes.length / frameSize);
-    log(`Beginning upload of ${totalChunks} chunks (@ ${frameSize}B)${isDryRun ? " [DRY RUN]" : ""}...`);
+    log(`[${targetSession ? targetSession.name : 'Instax'}] Beginning upload of ${totalChunks} chunks (@ ${frameSize}B)${isDryRun ? " [DRY RUN]" : ""}...`);
 
     for (let i = 0; i < totalChunks; i++) {
       const start = i * frameSize;
@@ -4788,29 +5355,29 @@ async function printPhoto() {
       const pfx = isDryRun ? "[Dry Run] " : "";
       statusLbl.textContent = `${pfx}Uploading chunk ${i + 1} of ${totalChunks}...`;
 
-      const res = await sendCmd(0x10, 0x01, dataPayload, 15000);
+      const res = await sendCmdFor(targetSession, 0x10, 0x01, dataPayload, 15000);
       if (res.resCode !== 0) throw new Error(`Chunk ${i+1} rejected`);
     }
 
     statusLbl.textContent = "Finalizing image transfer...";
     bar.style.width = "88%";
-    const endResp = await sendCmd(0x10, 0x02, new Uint8Array(0), 10000);
+    const endResp = await sendCmdFor(targetSession, 0x10, 0x02, new Uint8Array(0), 10000);
     if (endResp.resCode !== 0) throw new Error("PRINT_END rejected");
 
     if (isDryRun) {
       statusLbl.textContent = "🧪 Dry run complete! 100% data verified by printer (0 film used).";
       bar.style.width = "100%";
       log("[DRY-RUN] ✅ Success! All packets confirmed by printer ASIC. Releasing buffer without exposing film.");
-      try { await sendCmd(0x10, 0x03, new Uint8Array(0), 4000); } catch(e){}
+      try { await sendCmdFor(targetSession, 0x10, 0x03, new Uint8Array(0), 4000); } catch(e){}
       await new Promise(r => setTimeout(r, 400));
-      await queryPrinterStatus();
+      await queryPrinterStatus(targetSession);
       alert("✅ Dry Run Successful!\n\nAll image packets were successfully transmitted over Bluetooth and validated in printer RAM.\n\n0 film was used.");
       return;
     }
 
     statusLbl.textContent = "Triggering film exposure & ejection...";
     bar.style.width = "94%";
-    const execResp = await sendCmd(0x10, 0x80, new Uint8Array(0), 15000);
+    const execResp = await sendCmdFor(targetSession, 0x10, 0x80, new Uint8Array(0), 15000);
     if (execResp.resCode !== 0) throw new Error("PRINT_EXEC rejected");
 
     statusLbl.textContent = "Ejecting Instax photo (~12s)...";
@@ -4820,16 +5387,17 @@ async function printPhoto() {
     bar.style.width = "100%";
     statusLbl.textContent = "🎉 Print complete!";
     log("Physical print complete! Updating film status...");
-    await queryPrinterStatus();
+    await queryPrinterStatus(targetSession);
     alert("Photo printed successfully!");
   } catch (err) {
     statusLbl.textContent = "Error: " + err.message;
     log("Print failed: " + err.message);
     alert("Print error: " + err.message);
     if (!bridgeActive) {
-      try { await sendCmd(0x10, 0x03, new Uint8Array(0), 3000); } catch(e){}
+      try { await sendCmdFor(targetSession, 0x10, 0x03, new Uint8Array(0), 3000); } catch(e){}
     }
   } finally {
+    if (targetSession) { targetSession.busy = false; renderFleetList(); }
     document.getElementById('btnPrint').disabled = false;
   }
 }
@@ -4974,6 +5542,9 @@ async function initBridgeAndBrowserNotice() {
   }
 }
 
+loadFleetRosterFromStorage();
+renderFleetList();
+refreshKnownBluetoothDevices(true);
 initBridgeAndBrowserNotice();
 
 // Initial draw with instant calibration test card

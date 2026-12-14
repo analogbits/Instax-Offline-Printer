@@ -220,6 +220,32 @@ class InstaxWiFiBridgeHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": False, "error": str(e)}, status_code=500)
             return
 
+        if path == "/api/scan":
+            try:
+                cmd = find_cli_command(["scan", "--json"])
+                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+                stdout = proc.stdout.strip()
+                s_idx, e_idx = stdout.find("{"), stdout.rfind("}")
+                if s_idx != -1 and e_idx != -1:
+                    self._send_json(json.loads(stdout[s_idx : e_idx + 1]))
+                else:
+                    self._send_json({"ok": True, "printers": []})
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e), "printers": []}, status_code=500)
+            return
+
+        if path == "/api/fleet":
+            fleet_file = os.path.join(os.path.expanduser("~"), ".instax_offline_fleet.json")
+            try:
+                fleet = []
+                if os.path.isfile(fleet_file):
+                    with open(fleet_file, "r", encoding="utf-8") as f:
+                        fleet = json.load(f)
+                self._send_json({"ok": True, "fleet": fleet})
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e), "fleet": []}, status_code=500)
+            return
+
         # Serve InstaxPrinterWeb.html at / or /InstaxPrinterWeb.html
         if path in ("/", "/index.html", "/InstaxPrinterWeb.html", "/Web-Bluetooth-Offline/InstaxPrinterWeb.html"):
             if os.path.isfile(WEB_HTML_PATH):

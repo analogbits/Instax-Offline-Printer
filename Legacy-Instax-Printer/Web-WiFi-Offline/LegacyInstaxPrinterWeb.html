@@ -1167,8 +1167,78 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     renderCanvas();
   }
 
+  const LEGACY_FLEET_KEY = 'legacy_instax_fleet_v1';
+
+  function loadLegacyFleetRoster() {
+    try {
+      if (typeof localStorage === 'undefined') return [];
+      const raw = localStorage.getItem(LEGACY_FLEET_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+
+  function saveLegacyFleetPrinter(entry) {
+    try {
+      if (typeof localStorage === 'undefined' || !entry || !entry.ip) return;
+      const list = loadLegacyFleetRoster().filter(x => !(x.ip === entry.ip && x.port === entry.port && x.model === entry.model));
+      list.unshift({
+        label: entry.label || `${entry.model} (${entry.ip}:${entry.port})`,
+        ip: entry.ip,
+        port: entry.port,
+        pin: entry.pin || 1111,
+        model: entry.model || 'SP-2'
+      });
+      localStorage.setItem(LEGACY_FLEET_KEY, JSON.stringify(list.slice(0, 8)));
+      refreshLegacyFleetOptions();
+    } catch (_) {}
+  }
+
+  function refreshLegacyFleetOptions() {
+    try {
+      const sel = document.getElementById('wifiSelect');
+      if (!sel || typeof document.createElement !== 'function') return;
+      let grp = document.getElementById('legacySavedGroup');
+      const saved = loadLegacyFleetRoster();
+      if (saved.length === 0) {
+        if (grp && grp.parentNode) grp.parentNode.removeChild(grp);
+        return;
+      }
+      if (!grp) {
+        grp = document.createElement('optgroup');
+        grp.id = 'legacySavedGroup';
+        grp.label = '⭐ Remembered SHARE Printers';
+        sel.insertBefore(grp, sel.firstChild);
+      }
+      grp.innerHTML = '';
+      saved.forEach((item, idx) => {
+        const opt = document.createElement('option');
+        opt.value = `saved:${idx}`;
+        opt.textContent = `⭐ ${item.label} (PIN ${item.pin})`;
+        grp.appendChild(opt);
+      });
+    } catch (_) {}
+  }
+
   function actionWifiSelectChange() {
     const val = document.getElementById('wifiSelect').value;
+    if (val.startsWith('saved:')) {
+      const idx = parseInt(val.replace('saved:', ''), 10);
+      const saved = loadLegacyFleetRoster();
+      const item = saved[idx];
+      if (item) {
+        document.getElementById('simToggle').checked = false;
+        document.getElementById('printerIp').value = item.ip || '192.168.0.251';
+        document.getElementById('printerPort').value = String(item.port || 8080);
+        if (document.getElementById('printerPin')) document.getElementById('printerPin').value = String(item.pin || 1111);
+        if (item.model && document.getElementById('modelSelect')) {
+          document.getElementById('modelSelect').value = item.model;
+          actionModelChange();
+        }
+        connectPrinter();
+      }
+      return;
+    }
     if (val === 'default-sp') {
       document.getElementById('simToggle').checked = false;
       document.getElementById('printerIp').value = '192.168.0.251';
@@ -1200,7 +1270,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       filmLeft = null;
       batteryLevel = null;
       totalPrints = null;
-      renderLEDs();
+      refreshLegacyFleetOptions();
+  renderLEDs();
       document.getElementById('statusText').textContent = 'Simulator off — Join INSTAX-XXXXXXXX Wi-Fi & click Connect';
     }
   }
@@ -1356,7 +1427,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         filmLeft = data.status.film;
         batteryLevel = data.status.battery;
         totalPrints = data.status.print_count;
-        renderLEDs();
+        refreshLegacyFleetOptions();
+  renderLEDs();
         const dot = document.getElementById('connDot');
         const txt = document.getElementById('connText');
         const btn = document.getElementById('connectBtn');
@@ -1368,6 +1440,15 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
         if (btn) btn.textContent = '🔄 Refresh Status';
         sEl.textContent = `✅ Connected to ${data.status.model} (${data.status.width}×${data.status.height}) • ${filmLeft}/10 Film • Batt ${batteryLevel}/4`;
         log(`✅ Status Received: ${data.status.model} • Film: ${filmLeft}/10 • Battery: ${batteryLevel}/4 • Total Prints: ${totalPrints}`);
+        if (!sim) {
+          saveLegacyFleetPrinter({
+            label: `${data.status.model} (${document.getElementById('printerIp').value})`,
+            ip: document.getElementById('printerIp').value,
+            port: parseInt(document.getElementById('printerPort').value, 10) || 8080,
+            pin: parseInt(document.getElementById('printerPin').value, 10) || 1111,
+            model: data.status.model || m
+          });
+        }
         const dBtn = document.getElementById('disconnectBtn');
         if (dBtn) dBtn.style.display = 'inline-flex';
         return;
@@ -1379,7 +1460,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       if (filmLeft === null) filmLeft = 8;
       batteryLevel = 4;
       totalPrints = 42;
-      renderLEDs();
+      refreshLegacyFleetOptions();
+  renderLEDs();
       const dot = document.getElementById('connDot');
       const txt = document.getElementById('connText');
       const btn = document.getElementById('connectBtn');
@@ -1398,7 +1480,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       filmLeft = null;
       batteryLevel = null;
       totalPrints = null;
-      renderLEDs();
+      refreshLegacyFleetOptions();
+  renderLEDs();
       const dot = document.getElementById('connDot');
       const txt = document.getElementById('connText');
       const btn = document.getElementById('connectBtn');
@@ -1420,7 +1503,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     filmLeft = null;
     batteryLevel = null;
     totalPrints = null;
-    renderLEDs();
+    refreshLegacyFleetOptions();
+  renderLEDs();
     const dot = document.getElementById('connDot');
     const txt = document.getElementById('connText');
     const btn = document.getElementById('connectBtn');
@@ -4182,7 +4266,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           isConnected = true;
           filmLeft = data.result.film;
           batteryLevel = data.result.battery;
-          renderLEDs();
+          refreshLegacyFleetOptions();
+  renderLEDs();
         }
         sEl.textContent = dryRun
           ? `✅ Dry Run Verified! All ${spec.segments} TCP segments acknowledged (0 Film Used)`
@@ -4209,7 +4294,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       await new Promise(r => setTimeout(r, 25));
     }
     if (!dryRun && filmLeft > 0) filmLeft--;
-    renderLEDs();
+    refreshLegacyFleetOptions();
+  renderLEDs();
     sEl.textContent = dryRun
       ? `✅ Browser Dry Run Complete! Verified ${spec.segments} segments for ${m} (0 Film Used)`
       : `✅ Simulated Print Complete for ${m}! (${filmLeft}/10 Film Remaining)`;
@@ -4521,6 +4607,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   window.addEventListener('touchend', handleDragEnd);
 
   // Initialize
+  refreshLegacyFleetOptions();
   renderLEDs();
   actionModelChange();
   actionTestCard();

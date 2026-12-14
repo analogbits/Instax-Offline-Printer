@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import datetime
 import io
+import json
 import math
 import os
 import random
@@ -814,7 +815,15 @@ class MiniEvoDesktopApp:
         cb_trans.bind("<<ComboboxSelected>>", self._on_transport_change)
 
         tk.Label(topbar, text="Target:", bg=self.bg_card, fg=self.fg_muted).pack(side="left", padx=(6, 2))
-        tk.Entry(topbar, textvariable=self.var_target, width=14).pack(side="left", padx=2)
+        self.cb_target = ttk.Combobox(topbar, textvariable=self.var_target, width=18)
+        remembered_cams = self._load_evo_fleet()
+        self.cb_target["values"] = [c["name"] for c in remembered_cams] if remembered_cams else ["INSTAX"]
+        if remembered_cams:
+            self.var_target.set(remembered_cams[0]["name"])
+            if remembered_cams[0].get("pin"):
+                self.var_pin.set(remembered_cams[0]["pin"])
+        self.cb_target.bind("<<ComboboxSelected>>", self._on_evo_target_selected)
+        self.cb_target.pack(side="left", padx=2)
 
         tk.Label(topbar, text="PIN:", bg=self.bg_card, fg=self.fg_muted).pack(side="left", padx=(6, 2))
         tk.Entry(topbar, textvariable=self.var_pin, width=7).pack(side="left", padx=2)
@@ -1150,6 +1159,46 @@ class MiniEvoDesktopApp:
     # -----------------------------------------------------------------------
     # User Actions
     # -----------------------------------------------------------------------
+    def _evo_fleet_path(self) -> Path:
+        return Path.home() / ".instax_evo_fleet.json"
+
+    def _load_evo_fleet(self) -> List[dict]:
+        try:
+            p = self._evo_fleet_path()
+            if p.is_file():
+                data = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(data, list):
+                    return [x for x in data if isinstance(x, dict) and x.get("name")]
+        except Exception:
+            pass
+        return []
+
+    def _save_evo_fleet_entry(self, name: str, pin: str = "", model: str = ""):
+        if not name:
+            return
+        fleet = self._load_evo_fleet()
+        found = next((x for x in fleet if x.get("name") == name), None)
+        if found is None:
+            fleet.insert(0, {"name": name, "pin": pin, "model": model})
+        else:
+            if pin:
+                found["pin"] = pin
+            if model:
+                found["model"] = model
+        try:
+            self._evo_fleet_path().write_text(json.dumps(fleet, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+        if hasattr(self, "cb_target"):
+            self.cb_target["values"] = [c["name"] for c in fleet]
+
+    def _on_evo_target_selected(self, _event=None):
+        chosen = self.var_target.get().strip()
+        for item in self._load_evo_fleet():
+            if item.get("name") == chosen and item.get("pin"):
+                self.var_pin.set(item["pin"])
+                break
+
     def _on_transport_change(self, _event=None):
         mode = self.var_transport.get()
         if "TCP" in mode and self.var_target.get() == "INSTAX":
@@ -1257,6 +1306,8 @@ class MiniEvoDesktopApp:
                 self.var_film_txt.set(f"{film} / 10 Film")
                 self.var_battery.set(f"🔋 {bat}%")
                 self.var_status.set(f"Connected: {st['name']} ({st['model']} FW {st['firmware']})")
+                if not use_sim:
+                    self._save_evo_fleet_entry(st["name"], pin=pin, model=st.get("model", ""))
                 self.append_log(f"Telemetry: {st}")
 
             self.root.after(0, _ui)

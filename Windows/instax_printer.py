@@ -22,6 +22,7 @@ Requirements:
 import sys
 import os
 import io
+import json
 import math
 import time
 import struct
@@ -29,7 +30,7 @@ import random
 import asyncio
 import argparse
 import subprocess
-from typing import Optional, Tuple, List, Callable
+from typing import Optional, Tuple, List, Callable, Dict
 
 try:
     from PIL import Image, ImageOps, ImageEnhance, ImageDraw, ImageFont, ImageChops
@@ -48,6 +49,59 @@ WRITE_CHAR_UUID = "70954783-2d83-473d-9e5f-81e1d02d5273"
 NOTIFY_CHAR_UUID = "70954784-2d83-473d-9e5f-81e1d02d5273"
 
 DEFAULT_DEVICE_NAME = "INSTAX-"
+FLEET_CONFIG_PATH = os.path.join(os.path.expanduser("~"), ".instax_offline_fleet.json")
+
+
+def load_fleet_roster() -> List[Dict]:
+    try:
+        if os.path.isfile(FLEET_CONFIG_PATH):
+            with open(FLEET_CONFIG_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list):
+                return [x for x in data if isinstance(x, dict) and x.get("name")]
+    except Exception:
+        pass
+    return []
+
+
+def save_fleet_printer(name: str, address: str = "", model: str = "", nickname: str = "") -> List[Dict]:
+    if not name:
+        return load_fleet_roster()
+    roster = load_fleet_roster()
+    now_ts = int(time.time())
+    found = None
+    for item in roster:
+        if item.get("name") == name or (address and item.get("address") == address):
+            found = item
+            break
+    if found is None:
+        found = {"name": name, "address": address, "model": model or "square", "nickname": nickname, "last_seen": now_ts}
+        roster.append(found)
+    else:
+        if address:
+            found["address"] = address
+        if model:
+            found["model"] = model
+        if nickname:
+            found["nickname"] = nickname
+        found["last_seen"] = now_ts
+    try:
+        with open(FLEET_CONFIG_PATH, "w", encoding="utf-8") as f:
+            json.dump(roster, f, indent=2)
+    except Exception:
+        pass
+    return roster
+
+
+def remove_fleet_printer(name_or_addr: str) -> List[Dict]:
+    key = (name_or_addr or "").strip()
+    roster = [x for x in load_fleet_roster() if x.get("name") != key and x.get("address") != key]
+    try:
+        with open(FLEET_CONFIG_PATH, "w", encoding="utf-8") as f:
+            json.dump(roster, f, indent=2)
+    except Exception:
+        pass
+    return roster
 
 # SIDs
 SID_VERSION_INFO = (0x00, 0x00)
@@ -212,6 +266,7 @@ class InstaxBLE:
         self.log(f"Connected (MTU {self.client.mtu_size})! Enabling GATT notifications...")
         await self.client.start_notify(NOTIFY_CHAR_UUID, self._on_notify)
         await asyncio.sleep(0.3)
+        save_fleet_printer(self.connected_name, address=str(getattr(matched, "address", "")))
 
     def _on_notify(self, sender, data: bytearray):
         self.rx_buffer.extend(data)
@@ -1778,6 +1833,13 @@ async def main_cli():
     # scan
     p_scan = subparsers.add_parser("scan", help="Scan for nearby Instax printers")
     p_scan.add_argument("--timeout", "-t", type=float, default=4.0)
+    p_scan.add_argument("--json", action="store_true", help="Output discovered printers as JSON")
+
+    # fleet
+    p_fleet = subparsers.add_parser("fleet", help="Manage remembered Instax printer fleet (~/.instax_offline_fleet.json)")
+    p_fleet.add_argument("fleet_action", nargs="?", choices=["list", "remove"], default="list")
+    p_fleet.add_argument("--device", "-d", default="", help="Printer name or address to remove")
+    p_fleet.add_argument("--json", action="store_true")
 
     # status
     p_status = subparsers.add_parser("status", help="Query printer hardware status")
@@ -1948,11 +2010,29 @@ async def main_cli():
     ble = InstaxBLE()
 
     try:
+        if args.command == "fleet":
+            if getattr(args, "fleet_action", "list") == "remove" and getattr(args, "device", ""):
+                roster = remove_fleet_printer(args.device)
+            else:
+                roster = load_fleet_roster()
+            if getattr(args, "json", False):
+                print(json.dumps({"ok": True, "fleet": roster}))
+            else:
+                print(f"Remembered Printers ({len(roster)}):")
+                for item in roster:
+                    nick = f" [{item['nickname']}]" if item.get("nickname") else ""
+                    print(f"  • {item['name']}{nick} ({item.get('model', 'square').upper()}) {item.get('address', '')}")
+            return
+
         if args.command == "scan":
             devs = await ble.scan(args.timeout)
-            print(f"Discovered {len(devs)} printer(s):")
-            for d in devs:
-                print(f"  • {d['name']} ({d['address']}) - RSSI: {d['rssi']} dBm")
+            if getattr(args, "json", False):
+                out_list = [{"name": d["name"], "address": d["address"], "rssi": d["rssi"]} for d in devs]
+                print(json.dumps({"ok": True, "printers": out_list}))
+            else:
+                print(f"Discovered {len(devs)} printer(s):")
+                for d in devs:
+                    print(f"  • {d['name']} ({d['address']}) - RSSI: {d['rssi']} dBm")
 
         elif args.command == "status":
             await ble.connect(args.device)

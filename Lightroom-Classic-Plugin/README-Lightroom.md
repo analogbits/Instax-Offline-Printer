@@ -35,6 +35,8 @@ Supports **all** Fujifilm Instax portable printers:
 > **Windows Note:** Ensure Python 3.9+ is installed (`python --version`). On first print, the plugin's `bin/win/` engine automatically uses `bleak` and `Pillow` (`pip install bleak pillow qrcode`).
 >
 > **Printer Firmware Note:** Ensure your printer is running the latest firmware before printing from Lightroom. Specifically, **Instax Link WIDE** requires firmware **`0101` or newer** (the initial factory firmware `0100` has a known manufacturer BLE buffer overflow bug that stalls image transfers). Update via Fujifilm's official mobile app before printing.
+>
+> **Multi-Printer Photobooth Tip:** Running multiple printers (e.g., SQUARE Link + Mini Link+ + Link WIDE)? Enter each printer's exact Bluetooth name (e.g. `INSTAX-12345678`) in **Custom Device Name** and save separate Lightroom Export Presets for 1-click printing to each unit. Connected printers are also remembered automatically in `~/.instax_offline_fleet.json`.
 
 ---
 

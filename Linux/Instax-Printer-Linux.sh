@@ -25,7 +25,7 @@ BROWSERS=(
 for b in "${BROWSERS[@]}"; do
     if command -v "$b" &>/dev/null; then
         echo "Launching Instax Standalone Desktop App via $b..."
-        nohup "$b" --app="$APP_URL" >/dev/null 2>&1 &
+        nohup "$b" --enable-features=WebBluetooth,WebBluetoothNewPermissionsBackend --app="$APP_URL" >/dev/null 2>&1 &
         exit 0
     fi
 done

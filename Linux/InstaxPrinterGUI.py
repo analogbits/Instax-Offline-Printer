@@ -20,13 +20,13 @@ try:
     from instax_printer import (
         InstaxBLE, render_image, DEFAULT_DEVICE_NAME, apply_analog_fx,
         STICKER_MAP, draw_decorative_frame, draw_sticker_overlay, draw_custom_banner,
-        apply_visual_filter, FILTER_CHOICES
+        apply_visual_filter, FILTER_CHOICES, load_fleet_roster, save_fleet_printer
     )
 except ImportError:
     from .instax_printer import (
         InstaxBLE, render_image, DEFAULT_DEVICE_NAME, apply_analog_fx,
         STICKER_MAP, draw_decorative_frame, draw_sticker_overlay, draw_custom_banner,
-        apply_visual_filter, FILTER_CHOICES
+        apply_visual_filter, FILTER_CHOICES, load_fleet_roster, save_fleet_printer
     )
 
 FRAME_OPTIONS = [
@@ -185,6 +185,7 @@ class InstaxDesktopApp(tk.Tk):
             pass
 
         # State
+        self.fleet_sessions = {}  # name -> {"ble": InstaxBLE, "connected": bool, "model": str, "film": None, "battery": None}
         self.ble = InstaxBLE(log_callback=self.on_log)
         self.loop = asyncio.new_event_loop()
         self.ble_thread = threading.Thread(target=self._run_async_loop, daemon=True)
@@ -306,8 +307,12 @@ class InstaxDesktopApp(tk.Tk):
         self.lbl_status_icon.pack(side=tk.LEFT, padx=(4, 6))
 
         ttk.Label(top_bar, text="Printer:", font=("Arial", 10, "bold")).pack(side=tk.LEFT, padx=(0, 4))
-        self.cb_printers = ttk.Combobox(top_bar, textvariable=self.target_device, width=18)
-        self.cb_printers["values"] = [DEFAULT_DEVICE_NAME]
+        self.cb_printers = ttk.Combobox(top_bar, textvariable=self.target_device, width=22)
+        remembered = [x["name"] for x in load_fleet_roster() if x.get("name")]
+        self.cb_printers["values"] = remembered if remembered else [DEFAULT_DEVICE_NAME]
+        if remembered:
+            self.target_device.set(remembered[0])
+        self.cb_printers.bind("<<ComboboxSelected>>", self._on_printer_selected)
         self.cb_printers.pack(side=tk.LEFT, padx=4)
 
         btn_scan = ttk.Button(top_bar, text="Scan", command=self.action_scan)
@@ -1046,7 +1051,7 @@ class InstaxDesktopApp(tk.Tk):
     def action_choose_custom_sticker(self):
         path = filedialog.askopenfilename(
             title="Select Sticker Image or Logo",
-            filetypes=[("Image Files", "*.png *.PNG *.jpg *.JPG *.jpeg *.JPEG *.webp *.WEBP *.bmp *.BMP *.gif *.GIF")]
+            filetypes=[("Image Files", "*.png *.jpg *.jpeg *.webp *.bmp *.gif")]
         )
         if not path:
             return
@@ -1125,7 +1130,7 @@ class InstaxDesktopApp(tk.Tk):
     def action_open_files(self):
         paths = filedialog.askopenfilenames(
             title="Select Photos to Print",
-            filetypes=[("Image Files", "*.jpg *.JPG *.jpeg *.JPEG *.png *.PNG *.bmp *.BMP *.webp *.WEBP *.tiff *.TIFF")]
+            filetypes=[("Image Files", "*.jpg *.jpeg *.png *.bmp *.webp *.tiff")]
         )
         if not paths:
             return
@@ -1173,34 +1178,74 @@ class InstaxDesktopApp(tk.Tk):
             self.after(0, self._on_scan_done, devs)
         threading.Thread(target=_scan, daemon=True).start()
 
+    def _on_printer_selected(self, _event=None):
+        chosen = self.target_device.get().strip()
+        if not chosen:
+            return
+        sess = self.fleet_sessions.get(chosen)
+        if sess and sess.get("connected") and sess.get("ble"):
+            self.ble = sess["ble"]
+            self.is_connected = True
+            self.connected_name = chosen
+            self.lbl_status_icon.config(foreground="#00E676")
+            self.btn_connect.config(text="Disconnect")
+            if sess.get("model"):
+                self.selected_model.set(sess["model"])
+                self.update_preview()
+            if sess.get("film") is not None:
+                self.film_remaining.set(f"Film: {sess['film']}/10")
+            if sess.get("battery") is not None:
+                self.battery_info.set(f"Battery: {sess['battery']}%")
+            self.lbl_status.config(text=f"Switched active printer to {chosen} ({self.selected_model.get()})")
+        else:
+            # Saved/discovered printer not yet connected in this session: create fresh InstaxBLE & auto-connect
+            self.ble = InstaxBLE(log_callback=self.on_log)
+            self.is_connected = False
+            self.lbl_status_icon.config(foreground="gray")
+            self.btn_connect.config(text="Connect")
+            self.action_toggle_connect()
+
     def _on_scan_done(self, devs: List[dict]):
         self.discovered_printers = devs
-        names = [d["name"] for d in devs]
-        if names:
+        remembered = [x["name"] for x in load_fleet_roster() if x.get("name")]
+        names = []
+        for d in devs:
+            if d["name"] not in names:
+                names.append(d["name"])
+        for r in remembered:
+            if r not in names:
+                names.append(r)
+        if devs:
             self.cb_printers["values"] = names
-            self.target_device.set(names[0])
-            self.lbl_status.config(text=f"Discovered {len(names)} printer(s).")
+            if self.target_device.get() in (DEFAULT_DEVICE_NAME, ""):
+                self.target_device.set(devs[0]["name"])
+            self.lbl_status.config(text=f"Discovered {len(devs)} printer(s) ({len(names)} in Fleet).")
         else:
             self.lbl_status.config(text="No printers found. (Tip: Turn OFF phone Bluetooth)")
             self.on_log("💡 Tip: Instax printers can only pair with ONE device at a time. If your printer is not appearing, turn OFF Bluetooth on your phone/tablet so the printer is free to pair.")
 
     def action_toggle_connect(self):
         if self.is_connected:
+            active_name = self.connected_name or self.target_device.get()
             self.run_coro(self.ble.disconnect())
+            if active_name in self.fleet_sessions:
+                self.fleet_sessions[active_name]["connected"] = False
             self.is_connected = False
             self.lbl_status_icon.config(foreground="gray")
             self.btn_connect.config(text="Connect")
-            self.lbl_status.config(text="Disconnected from printer.")
+            self.lbl_status.config(text=f"Disconnected from {active_name}.")
         else:
             target = self.target_device.get()
             self.lbl_status.config(text=f"Connecting to {target}...")
+            new_ble = InstaxBLE(log_callback=self.on_log)
+            self.ble = new_ble
             def _connect():
                 try:
-                    fut = self.run_coro(self.ble.connect(target, timeout=8.0))
+                    fut = self.run_coro(new_ble.connect(target, timeout=8.0))
                     fut.result()
-                    fut_st = self.run_coro(self.ble.fetch_status())
+                    fut_st = self.run_coro(new_ble.fetch_status())
                     st = fut_st.result()
-                    self.after(0, self._on_connected, st)
+                    self.after(0, self._on_connected, st, new_ble)
                 except Exception as e:
                     err_str = str(e)
                     if "bluez" in err_str.lower() or "d-bus" in err_str.lower() or "not provided" in err_str.lower():
@@ -1223,8 +1268,11 @@ class InstaxDesktopApp(tk.Tk):
                     self.after(0, lambda: self.lbl_status.config(text="Bluetooth hardware unavailable." if "bluez" in err_str.lower() else "Failed to connect. Make sure phone Bluetooth is OFF."))
             threading.Thread(target=_connect, daemon=True).start()
 
-    def _on_connected(self, st):
+    def _on_connected(self, st, ble_inst=None):
+        if ble_inst is not None:
+            self.ble = ble_inst
         self.is_connected = True
+        self.connected_name = getattr(st, "device_name", "") or self.target_device.get()
         self.lbl_status_icon.config(foreground="#00E676")
         self.btn_connect.config(text="Disconnect")
         self.film_remaining.set(f"Film: {st.film_remaining}/10")
@@ -1237,8 +1285,24 @@ class InstaxDesktopApp(tk.Tk):
         elif st.width == 600:
             self.selected_model.set("MINI")
 
+        self.fleet_sessions[self.connected_name] = {
+            "ble": self.ble,
+            "connected": True,
+            "model": self.selected_model.get(),
+            "film": st.film_remaining,
+            "battery": st.battery_percent,
+        }
+        save_fleet_printer(self.connected_name, model=self.selected_model.get().lower())
+        vals = list(self.cb_printers["values"])
+        if self.connected_name not in vals:
+            vals.insert(0, self.connected_name)
+            self.cb_printers["values"] = vals
+        self.target_device.set(self.connected_name)
+
         self.update_preview()
-        self.lbl_status.config(text=f"Connected to {self.target_device.get()} ({self.selected_model.get()} Link • {st.width}x{st.height} px)")
+        online_cnt = sum(1 for v in self.fleet_sessions.values() if v.get("connected"))
+        extra = f" (+{online_cnt - 1} more in Fleet)" if online_cnt > 1 else ""
+        self.lbl_status.config(text=f"Connected to {self.connected_name} ({self.selected_model.get()} Link • {st.width}x{st.height} px){extra}")
 
     def action_refresh_status(self):
         if not self.is_connected:

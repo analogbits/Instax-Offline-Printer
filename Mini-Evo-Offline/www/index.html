@@ -889,6 +889,19 @@ Ready — exports strict Baseline sRGB JPEG with FUJIFILM EXIF tags for DCIM/100
             </select>
           </div>
 
+          <div class="card" style="background:#14161c; padding:10px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:12px; font-weight:700; color:var(--copper);">📷 Remembered Cameras &amp; Fleet</span>
+              <label style="font-size:11px; color:var(--text-muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
+                <input id="chkEvoAutoReconnect" type="checkbox" checked />
+                <span>Auto-reconnect</span>
+              </label>
+            </div>
+            <div id="evoFleetList" style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--text-muted);">
+              No remembered cameras yet. Connect once to save it for 1-tap switching.
+            </div>
+          </div>
+
           <div id="simConfigBox" class="card" style="background:#14161c; padding:10px; display:none;">
             <div class="row-2" style="margin:0;">
               <div class="field" style="margin:0;">

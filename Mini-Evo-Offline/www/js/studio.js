@@ -1314,6 +1314,144 @@
     m.classList.add("open");
   }
 
+  const EVO_FLEET_KEY = "evo_fleet_roster_v1";
+
+  function loadEvoFleet() {
+    try {
+      const raw = localStorage.getItem(EVO_FLEET_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveEvoFleet(list) {
+    try {
+      localStorage.setItem(EVO_FLEET_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function rememberEvoCamera(entry) {
+    if (!entry || !entry.name) return;
+    const list = loadEvoFleet();
+    const idx = list.findIndex((x) => (entry.id && x.id === entry.id) || x.name === entry.name);
+    const merged = {
+      id: entry.id || (idx >= 0 ? list[idx].id : entry.name),
+      name: entry.name,
+      nickname: (idx >= 0 && list[idx].nickname) || "",
+      model: entry.model || (idx >= 0 ? list[idx].model : "FI039"),
+      transportKind: entry.transportKind || (idx >= 0 ? list[idx].transportKind : "web-ble"),
+      pin: entry.pin !== undefined ? entry.pin : (idx >= 0 ? list[idx].pin : ""),
+      lastSeen: Date.now()
+    };
+    if (idx >= 0) list[idx] = merged;
+    else list.unshift(merged);
+    saveEvoFleet(list);
+    renderEvoFleet();
+  }
+
+  function renderEvoFleet() {
+    const el = $("evoFleetList");
+    if (!el) return;
+    const list = loadEvoFleet();
+    if (list.length === 0) {
+      el.innerHTML = `<span style="color:var(--text-muted); font-size:11.5px;">No remembered cameras yet. Connect once to save it for 1-tap switching.</span>`;
+      return;
+    }
+    el.innerHTML = "";
+    list.forEach((cam) => {
+      const isLive =
+        session.deviceState.connected &&
+        (session.deviceState.deviceName === cam.name || (cam.id && session.deviceState.deviceId === cam.id));
+      const row = document.createElement("div");
+      row.style.cssText =
+        "display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border-radius:8px; border:1px solid " +
+        (isLive ? "rgba(88,230,154,0.65)" : "var(--border)") +
+        "; background:" +
+        (isLive ? "rgba(88,230,154,0.08)" : "rgba(255,255,255,0.02)") +
+        ";";
+
+      const info = document.createElement("div");
+      info.style.cssText = "min-width:0; flex:1;";
+      const label = cam.nickname ? `${cam.nickname} (${cam.name})` : cam.name;
+      info.innerHTML = `<div style="font-weight:700; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${
+        isLive ? "🟢 " : "⚪ "
+      }${label}</div><div style="font-size:10.5px; color:var(--text-muted);">${cam.model || "Mini Evo"} • ${
+        isLive ? `Film ${session.deviceState.filmRemaining ?? "--"}/10` : "Remembered"
+      }</div>`;
+
+      const btns = document.createElement("div");
+      btns.style.cssText = "display:flex; gap:4px; flex-shrink:0;";
+
+      const btnUse = document.createElement("button");
+      btnUse.type = "button";
+      btnUse.style.cssText = "padding:4px 8px; font-size:11px;";
+      btnUse.textContent = isLive ? "Active ✓" : "Connect";
+      btnUse.onclick = async () => {
+        if (isLive) return;
+        $("inpNamePrefix").value = cam.name;
+        if (cam.pin) $("inpPairingPin").value = cam.pin;
+        if (cam.transportKind && $("selTransport")) {
+          $("selTransport").value = cam.transportKind;
+          $("selTransport").onchange();
+        }
+        if (session.deviceState.connected) {
+          await session.disconnect().catch(() => {});
+        }
+        await handleConnectToggle();
+      };
+
+      const btnRen = document.createElement("button");
+      btnRen.type = "button";
+      btnRen.style.cssText = "padding:4px 7px; font-size:11px;";
+      btnRen.textContent = "✏️";
+      btnRen.title = "Rename camera";
+      btnRen.onclick = () => {
+        const next = prompt(`Nickname for ${cam.name}:`, cam.nickname || "");
+        if (next === null) return;
+        const cur = loadEvoFleet();
+        const item = cur.find((x) => x.name === cam.name);
+        if (item) {
+          item.nickname = next.trim();
+          saveEvoFleet(cur);
+          renderEvoFleet();
+        }
+      };
+
+      const btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.style.cssText = "padding:4px 7px; font-size:11px;";
+      btnDel.textContent = "✕";
+      btnDel.title = "Forget camera";
+      btnDel.onclick = () => {
+        saveEvoFleet(loadEvoFleet().filter((x) => x.name !== cam.name));
+        renderEvoFleet();
+      };
+
+      btns.appendChild(btnUse);
+      btns.appendChild(btnRen);
+      btns.appendChild(btnDel);
+      row.appendChild(info);
+      row.appendChild(btns);
+      el.appendChild(row);
+    });
+  }
+
+  async function tryAutoReconnectEvoFromBrowser() {
+    if (!navigator.bluetooth || typeof navigator.bluetooth.getDevices !== "function") return;
+    const autoEl = $("chkEvoAutoReconnect");
+    if (autoEl && !autoEl.checked) return;
+    if (session.deviceState.connected) return;
+    try {
+      const devs = await navigator.bluetooth.getDevices();
+      if (!Array.isArray(devs) || devs.length === 0) return;
+      devs.forEach((d) => {
+        if (d.name) rememberEvoCamera({ id: d.id, name: d.name, transportKind: "web-ble" });
+      });
+    } catch (_) {}
+  }
+
   async function handleConnectToggle() {
     if (session.deviceState.connected) {
       await session.disconnect();
@@ -1339,6 +1477,13 @@
     try {
       const transport = Transports.createTransport(cfg.transportKind);
       await session.connectWithTransport(transport, cfg);
+      rememberEvoCamera({
+        id: session.deviceState.deviceId,
+        name: session.deviceState.deviceName,
+        model: session.deviceState.modelName || "FI039",
+        transportKind: cfg.transportKind,
+        pin: cfg.pin || ""
+      });
       updateConnectionBadges();
       showToast(`Connected to ${session.deviceState.deviceName}!`);
     } catch (err) {
@@ -2105,6 +2250,8 @@
     initInteractiveCanvasDrag();
     updateConnectionBadges();
     renderPreview();
+    renderEvoFleet();
+    tryAutoReconnectEvoFromBrowser();
     renderSyntheticViewfinder("STANDBY • CONNECT CAMERA");
 
     const envHint = Transports.isCapacitorNative()

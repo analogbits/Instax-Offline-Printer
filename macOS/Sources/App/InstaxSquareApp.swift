@@ -298,6 +298,11 @@ final class InstaxAppViewModel: ObservableObject {
     @Published var isScanningPrinters: Bool = false
     @Published var showCustomPrinterSheet: Bool = false
     @Published var customPrinterInput: String = ""
+    @Published var fleetManagers: [String: InstaxBLEController] = [:]
+    @Published var fleetConnectedNames: Set<String> = []
+    @Published var fleetModelByName: [String: InstaxPrinterModel] = [:]
+    @Published var fleetStatusByName: [String: PrinterStatus] = [:]
+    @Published var autoReconnectEnabled: Bool = true
 
     // Debug & Protocol Diagnostics Console
     @Published var logEntries: [LogMessage] = []
@@ -501,7 +506,7 @@ final class InstaxAppViewModel: ObservableObject {
     @Published var statusBanner: String = "Ready — Connect to INSTAX-50271289, drop multiple photos for bulk printing, or browse Apple Photos / iCloud."
     @Published var isErrorBanner: Bool = false
 
-    private let ble = InstaxBLEController()
+    private var ble = InstaxBLEController()
     private let imageManager = PHCachingImageManager()
     private var isLoadingSelection: Bool = false
 
@@ -563,19 +568,39 @@ final class InstaxAppViewModel: ObservableObject {
                 for p in list {
                     self.savePrinterToRecents(p.name)
                 }
+                // Auto-reconnect when a previously saved specific printer wakes up nearby
+                if self.autoReconnectEnabled && !self.isConnected && !self.isConnecting {
+                    if let savedMatch = list.first(where: { self.savedPrinters.contains($0.name.uppercased()) && $0.name.uppercased() != InstaxConstants.defaultDeviceName }) {
+                        self.addLog(category: .ble, text: "🔄 Auto-reconnecting to remembered printer \(savedMatch.name)...")
+                        self.selectPrinterAndConnect(savedMatch.name)
+                    }
+                }
             }
         }
 
         ble.onConnectionChanged = { [weak self] connected, name in
             Task { @MainActor in
                 guard let self = self else { return }
-                self.isConnected = connected
-                self.connectedDeviceName = name ?? ""
+                let resolved = (name ?? self.targetDeviceName).trimmingCharacters(in: .whitespacesAndNewlines)
                 if connected {
-                    self.addLog(category: .ble, text: "GATT connection established with \(name ?? "printer").")
+                    if !resolved.isEmpty {
+                        self.fleetManagers[resolved] = self.ble
+                        self.fleetConnectedNames.insert(resolved)
+                        self.savePrinterToRecents(resolved)
+                    }
+                    self.isConnected = true
+                    self.connectedDeviceName = resolved
+                    self.addLog(category: .ble, text: "GATT connection established with \(resolved.isEmpty ? "printer" : resolved).")
                 } else {
+                    if !resolved.isEmpty {
+                        self.fleetConnectedNames.remove(resolved)
+                    }
+                    if self.fleetManagers[self.targetDeviceName] === self.ble {
+                        self.isConnected = false
+                        self.connectedDeviceName = ""
+                    }
                     self.addLog(category: .ble, text: "Printer connection closed.")
-                    if !self.isPrinting {
+                    if !self.isPrinting && !self.isConnected {
                         self.statusBanner = "Disconnected from printer."
                     }
                 }
@@ -618,26 +643,78 @@ final class InstaxAppViewModel: ObservableObject {
         }
     }
 
+    func bindBleCallbacks(_ manager: InstaxBLEController, key: String) {
+        manager.onLog = { [weak self] msg in
+            Task { @MainActor in self?.appendRawLog(msg) }
+        }
+        manager.onConnectionChanged = { [weak self] connected, name in
+            Task { @MainActor in
+                guard let self = self else { return }
+                let resolved = (name?.isEmpty == false ? name! : key)
+                if connected {
+                    self.fleetManagers[resolved] = manager
+                    self.fleetConnectedNames.insert(resolved)
+                    self.savePrinterToRecents(resolved)
+                } else {
+                    self.fleetConnectedNames.remove(resolved)
+                    self.fleetConnectedNames.remove(key)
+                }
+                if self.ble === manager {
+                    self.isConnected = connected
+                    self.connectedDeviceName = connected ? resolved : ""
+                }
+            }
+        }
+    }
+
     func selectPrinterAndConnect(_ name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        if isConnected {
-            ble.disconnect()
-            isConnected = false
-        }
         targetDeviceName = trimmed
         savePrinterToRecents(trimmed)
-        addLog(category: .ble, text: "Selected printer '\(trimmed)'. Initiating connection...")
+
+        // If already connected in our concurrent Fleet pool, switch instantaneously without disconnecting other printers!
+        if let existing = fleetManagers[trimmed], existing.isConnected {
+            ble = existing
+            isConnected = true
+            connectedDeviceName = trimmed
+            if let mdl = fleetModelByName[trimmed] {
+                selectedModel = mdl
+            }
+            if let st = fleetStatusByName[trimmed] {
+                status = st
+            }
+            addLog(category: .ble, text: "Switched active print target to \(trimmed) (already connected in Fleet).")
+            statusBanner = "Active printer: \(trimmed) (\(fleetConnectedNames.count) online)"
+            return
+        }
+
+        // Keep existing connected printers alive in fleetManagers; create a dedicated manager for this unit
+        if isConnected && !connectedDeviceName.isEmpty {
+            fleetManagers[connectedDeviceName] = ble
+            fleetConnectedNames.insert(connectedDeviceName)
+            fleetModelByName[connectedDeviceName] = selectedModel
+            fleetStatusByName[connectedDeviceName] = status
+        }
+
+        let newMgr = fleetManagers[trimmed] ?? InstaxBLEController()
+        bindBleCallbacks(newMgr, key: trimmed)
+        fleetManagers[trimmed] = newMgr
+        ble = newMgr
+        isConnected = newMgr.isConnected
+        addLog(category: .ble, text: "Adding/connecting printer '\(trimmed)' to Fleet...")
         connectAndRefresh()
     }
 
     func disconnectPrinter() {
         guard isConnected else { return }
+        let name = connectedDeviceName.isEmpty ? targetDeviceName : connectedDeviceName
         ble.disconnect()
+        fleetConnectedNames.remove(name)
         isConnected = false
         connectedDeviceName = ""
-        addLog(category: .ble, text: "User initiated disconnect.")
-        statusBanner = "Disconnected from printer."
+        addLog(category: .ble, text: "User initiated disconnect from \(name).")
+        statusBanner = "Disconnected from \(name)."
     }
 
     func scanForNearbyPrinters() {
@@ -1978,10 +2055,11 @@ struct InstaxMainView: View {
                             vm.selectPrinterAndConnect(name)
                         } label: {
                             HStack {
+                                let online = vm.fleetConnectedNames.contains(name)
                                 if vm.targetDeviceName == name {
-                                    Text("✓ \(name)")
+                                    Text("✓ \(online ? "🟢 " : "")\(name)")
                                 } else {
-                                    Text(name)
+                                    Text("\(online ? "🟢 " : "")\(name)")
                                 }
                             }
                         }
@@ -2015,7 +2093,7 @@ struct InstaxMainView: View {
                 HStack(spacing: 6) {
                     Image(systemName: vm.isConnected ? "printer.fill" : "printer")
                         .foregroundColor(vm.isConnected ? .green : .secondary)
-                    Text(vm.targetDeviceName.isEmpty ? "Select Printer..." : vm.targetDeviceName)
+                    Text(vm.targetDeviceName.isEmpty ? "Select Printer..." : (vm.fleetConnectedNames.count > 1 ? "\(vm.targetDeviceName) (\(vm.fleetConnectedNames.count) online)" : vm.targetDeviceName))
                         .font(.system(.body, design: .monospaced))
                         .fontWeight(.semibold)
                         .lineLimit(1)

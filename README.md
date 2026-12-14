@@ -27,6 +27,14 @@ A complete, self-contained suite of native standalone applications, mobile apps,
 
 ---
 
+## 📸 Multi-Printer Fleet & Photobooth Mode (New in v2.3.0)
+Built for photobooth businesses and multi-printer studios running **Instax SQUARE Link**, **Mini Link+**, **Link WIDE**, and **Mini Evo** side by side:
+* **Simultaneous Connections in One Window:** Pair and keep multiple Instax printers connected at the same time in a single browser tab (`InstaxPrinterWeb.html`), native macOS Swift app (`Instax Printer.app`), or Windows/Linux desktop GUI—switch active print targets in 1 click without re-pairing!
+* **Remembered Printers & Auto-Reconnect:** Every connected printer (with custom booth nicknames like *"Booth Wide #1"*, format, and live film/battery badges) is remembered across sessions (`localStorage` + `navigator.bluetooth.getDevices()` in Web Bluetooth/Edge/Chrome, `UserDefaults` on macOS, and `~/.instax_offline_fleet.json` in Python/CLI). Sleeping or power-cycled printers automatically reconnect when awake.
+* **Photobooth Pool Auto-Failover:** When 2+ printers of the same format are connected, if the active printer is busy printing or hits `0/10` film, jobs automatically route to the next ready printer!
+
+---
+
 ## ⚠️ Essential Prerequisites (Prior to First Use!)
 
 To ensure a smooth, error-free experience, follow these two quick steps **prior to printing** from your computer:
