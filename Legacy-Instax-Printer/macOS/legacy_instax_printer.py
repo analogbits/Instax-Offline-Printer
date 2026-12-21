@@ -1006,6 +1006,10 @@ class VirtualInstaxShareServer:
         return body + trailer
 
 
+# The printer ties its print lock to this ID, so a fresh one per job is refused as another device (0xA0).
+_SESSION_TIME = int(time.time() * 1000) & 0xFFFFFFFF
+
+
 class LegacyInstaxClient:
     """Multi-session TCP client for Instax SHARE SP-1, SP-2, and SP-3."""
 
@@ -1014,7 +1018,7 @@ class LegacyInstaxClient:
         self.port = port
         self.pin = pin
         self.timeout = timeout
-        self.session_time = int(time.time() * 1000) & 0xFFFFFFFF
+        self.session_time = _SESSION_TIME
 
     def _open_session(self) -> socket.socket:
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -1073,6 +1077,16 @@ class LegacyInstaxClient:
         except Exception:
             pass
 
+    def _release_lock(self, sock: Optional[socket.socket] = None):
+        try:
+            if sock is not None:
+                self._send_and_recv(sock, CMD_PRINTER_LOCK, bytes(4))
+            else:
+                with self._open_session() as s:
+                    self._send_and_recv(s, CMD_PRINTER_LOCK, bytes(4))
+        except Exception:
+            pass
+
     def print_planar_rgb(
         self,
         planar_bytes: bytes,
@@ -1105,59 +1119,66 @@ class LegacyInstaxClient:
                 raise RuntimeError(f"PrinterLock rejected: {r['return_label']}")
         time.sleep(0.35)
 
-        # Phase 3: Reset
-        notify(0.22, "Phase 3/5: Resetting Printer Buffer...")
-        with self._open_session() as s3:
-            r = self._send_and_recv(s3, CMD_RESET)
-            if r["return_code"] != 0:
-                raise RuntimeError(f"Reset rejected: {r['return_label']}")
-        time.sleep(0.35)
+        try:
+            # Phase 3: Reset
+            notify(0.22, "Phase 3/5: Resetting Printer Buffer...")
+            with self._open_session() as s3:
+                r = self._send_and_recv(s3, CMD_RESET)
+                if r["return_code"] != 0:
+                    raise RuntimeError(f"Reset rejected: {r['return_label']}")
+            time.sleep(0.35)
 
-        # Phase 4: PrepImage + SendImage(0..N-1) + optional TriggerPrint
-        with self._open_session() as s4:
-            prep_payload = struct.pack(">BBI6x", 16, 0, len(planar_bytes))
-            r = self._send_and_recv(s4, CMD_PREP_IMAGE, prep_payload)
-            if r["return_code"] != 0:
-                raise RuntimeError(f"PrepImage rejected: {r['return_label']}")
+            # Phase 4: PrepImage + SendImage(0..N-1) + optional TriggerPrint
+            with self._open_session() as s4:
+                prep_payload = struct.pack(">BBI6x", 16, 0, len(planar_bytes))
+                r = self._send_and_recv(s4, CMD_PREP_IMAGE, prep_payload)
+                if r["return_code"] != 0:
+                    raise RuntimeError(f"PrepImage rejected: {r['return_label']}")
 
-            for seg in range(num_segments):
-                chunk = planar_bytes[seg * seg_size : (seg + 1) * seg_size]
-                seg_payload = struct.pack(">I", seg) + chunk
-                sr = self._send_and_recv(s4, CMD_SEND_IMAGE, seg_payload)
-                if sr["return_code"] != 0:
-                    raise RuntimeError(f"Segment {seg + 1}/{num_segments} failed: {sr['return_label']}")
-                notify(
-                    0.25 + (seg + 1) / num_segments * 0.60,
-                    f"Phase 4/5: Transmitting Planar RGB Segment {seg + 1}/{num_segments}...",
-                )
+                for seg in range(num_segments):
+                    chunk = planar_bytes[seg * seg_size : (seg + 1) * seg_size]
+                    seg_payload = struct.pack(">I", seg) + chunk
+                    sr = self._send_and_recv(s4, CMD_SEND_IMAGE, seg_payload)
+                    if sr["return_code"] != 0:
+                        raise RuntimeError(f"Segment {seg + 1}/{num_segments} failed: {sr['return_label']}")
+                    notify(
+                        0.25 + (seg + 1) / num_segments * 0.60,
+                        f"Phase 4/5: Transmitting Planar RGB Segment {seg + 1}/{num_segments}...",
+                    )
 
-            if not dry_run:
-                tr = self._send_and_recv(s4, CMD_TRIGGER_PRINT)
-                if tr["return_code"] not in (0, 163, 164):
-                    raise RuntimeError(f"TriggerPrint failed: {tr['return_label']}")
-        time.sleep(0.35)
+                if not dry_run:
+                    tr = self._send_and_recv(s4, CMD_TRIGGER_PRINT)
+                    if tr["return_code"] not in (0, 163, 164):
+                        raise RuntimeError(f"TriggerPrint failed: {tr['return_label']}")
+            time.sleep(0.35)
 
-        # Phase 5: Status Poll or Dry Run Reset
-        with self._open_session() as s5:
-            if dry_run:
-                self._send_and_recv(s5, CMD_RESET)
-                info = self._send_and_recv(s5, CMD_MODEL_NAME)
-                notify(1.0, f"Dry Run Verified! 100% of {len(planar_bytes) // 1000} KB Sent (0 Film Used)")
-                return {"ok": True, "film": info["film"], "battery": info["battery"], "dry_run": True}
-            else:
-                notify(0.90, "Phase 5/5: Developing & Ejecting Instax Film...")
-                self._send_and_recv(s5, CMD_LOCK_STATE)
-                self._send_and_recv(s5, CMD_VERSION)
-                info = self._send_and_recv(s5, CMD_MODEL_NAME)
-                film, batt = info["film"], info["battery"]
-                for _ in range(30):
-                    poll = self._send_and_recv(s5, CMD_PRINT_STATUS)
-                    film, batt = poll["film"], poll["battery"]
-                    if poll["return_code"] == 0:
-                        break
-                    time.sleep(0.5)
-                notify(1.0, f"Print Complete! ({film}/10 Film Remaining)")
-                return {"ok": True, "film": film, "battery": batt, "dry_run": False}
+            # Phase 5: Status Poll or Dry Run Reset
+            with self._open_session() as s5:
+                if dry_run:
+                    self._send_and_recv(s5, CMD_RESET)
+                    info = self._send_and_recv(s5, CMD_MODEL_NAME)
+                    self._release_lock(s5)
+                    notify(1.0, f"Dry Run Verified! 100% of {len(planar_bytes) // 1000} KB Sent (0 Film Used)")
+                    return {"ok": True, "film": info["film"], "battery": info["battery"], "dry_run": True}
+                else:
+                    notify(0.90, "Phase 5/5: Developing & Ejecting Instax Film...")
+                    self._send_and_recv(s5, CMD_LOCK_STATE)
+                    self._send_and_recv(s5, CMD_VERSION)
+                    info = self._send_and_recv(s5, CMD_MODEL_NAME)
+                    film, batt = info["film"], info["battery"]
+                    for _ in range(30):
+                        poll = self._send_and_recv(s5, CMD_PRINT_STATUS)
+                        film, batt = poll["film"], poll["battery"]
+                        if poll["return_code"] == 0:
+                            break
+                        time.sleep(0.5)
+                    self._release_lock(s5)
+                    notify(1.0, f"Print Complete! ({film}/10 Film Remaining)")
+                    return {"ok": True, "film": film, "battery": batt, "dry_run": False}
+        except Exception:
+            time.sleep(0.35)
+            self._release_lock()
+            raise
 
 
 def _normalize_legacy_model(raw: str) -> str:

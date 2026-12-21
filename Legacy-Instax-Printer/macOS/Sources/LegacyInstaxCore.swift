@@ -3066,6 +3066,10 @@ public final class LegacyPrinterManager: ObservableObject {
     @Published public var detectedWiFiSSID: String = "Scanning Wi-Fi..."
     @Published public var logs: [String] = []
 
+    /// The printer ties its print lock to this ID, so a fresh one per job is refused as another device (0xA0).
+    private let sessionTime = UInt32(truncatingIfNeeded: Int64(Date().timeIntervalSince1970 * 1000))
+    private static let unlockPayload: [UInt8] = [0x00, 0x00, 0x00, 0x00]
+
     public init() {
         scanWiFiAndPrinters(autoConnectIfFound: false)
     }
@@ -3334,7 +3338,7 @@ public final class LegacyPrinterManager: ObservableObject {
         let host = printerIP.trimmingCharacters(in: .whitespacesAndNewlines)
         let port = UInt16(printerPort.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 8080
         let pin = UInt16(pinCode.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 1111
-        let sessionTime = UInt32(truncatingIfNeeded: Int64(Date().timeIntervalSince1970 * 1000))
+        let sessionTime = self.sessionTime
 
         appendLog("🔍 Connecting to \(host):\(port) (PIN: \(pin))...")
 
@@ -3444,13 +3448,14 @@ public final class LegacyPrinterManager: ObservableObject {
         let isDryRun = dryRunMode
         let isLocalhost = (host == "127.0.0.1" || host == "localhost")
         let interSessionDelay: TimeInterval = isLocalhost ? 0.15 : 0.90
-        let sessionTime = UInt32(truncatingIfNeeded: Int64(Date().timeIntervalSince1970 * 1000))
+        let sessionTime = self.sessionTime
 
         appendLog(isDryRun
             ? "🧪 Starting DRY RUN (0-Film Test) for \(model.displayName) to \(host):\(port)..."
             : "🖨️ Starting Wi-Fi Direct Print for \(model.displayName) to \(host):\(port)...")
 
         DispatchQueue.global(qos: .userInitiated).async {
+            var lockAcquired = false
             do {
                 // Step 0: Query live Specifications (0x4F) so SP-1 / SP-2 / SP-3 hardware dimensions & segment size are 100% matched
                 var hwWidth = model.width
@@ -3531,6 +3536,7 @@ public final class LegacyPrinterManager: ObservableObject {
                     if !resp.isOK {
                         throw LegacyTCPClientError.printerError("Lock Printer rejected: \(resp.returnCodeDescription)")
                     }
+                    lockAcquired = true
                 }
                 self.appendLog("✓ Phase 2 complete: Printer locked for exclusive transfer.")
                 Thread.sleep(forTimeInterval: interSessionDelay)
@@ -3615,6 +3621,8 @@ public final class LegacyPrinterManager: ObservableObject {
                     try s5.connect(timeoutSeconds: 4.0, retries: 3)
                     defer { s5.close() }
                     _ = try? s5.sendAndReceive(type: .reset)
+                    _ = try? s5.sendAndReceive(type: .printerLock, payload: Self.unlockPayload)
+                    lockAcquired = false
                     let finalInfo = try s5.sendAndReceive(type: .modelName)
                     DispatchQueue.main.async {
                         self.telemetry.batteryLevel = finalInfo.batteryLevel
@@ -3647,6 +3655,8 @@ public final class LegacyPrinterManager: ObservableObject {
                         if poll.isOK { break }
                         Thread.sleep(forTimeInterval: 0.8)
                     }
+                    _ = try? s5.sendAndReceive(type: .printerLock, payload: Self.unlockPayload)
+                    lockAcquired = false
 
                     DispatchQueue.main.async {
                         self.telemetry.filmRemaining = finalFilm
@@ -3661,6 +3671,13 @@ public final class LegacyPrinterManager: ObservableObject {
                     }
                 }
             } catch {
+                if lockAcquired {
+                    let unlock = LegacyTCPSession(host: host, port: port, pinCode: pin, sessionTime: sessionTime)
+                    if (try? unlock.connect(timeoutSeconds: 3.0, retries: 2)) != nil {
+                        _ = try? unlock.sendAndReceive(type: .printerLock, payload: Self.unlockPayload)
+                        unlock.close()
+                    }
+                }
                 DispatchQueue.main.async {
                     self.isBusy = false
                     self.progressValue = 0.0
