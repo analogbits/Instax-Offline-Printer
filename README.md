@@ -73,6 +73,16 @@ To ensure a smooth, error-free experience, follow these two quick steps **prior 
 | **`macOS-Run.command`** | Double-click in Finder | Emergency drag-and-drop terminal launcher. |
 | **`install-cli.sh`** | Run in Terminal | Installs `instax-square` system-wide to `/usr/local/bin`. |
 
+> [!TIP]
+> **First-Launch on macOS ("Apple could not verify…" / Gatekeeper):** Because these free open-source apps are not notarized with a paid Apple Developer ID (\$99/yr), macOS will block the first launch of a downloaded `.zip`. You can open them cleanly in any of 3 ways:
+> * **1-Line Terminal Install (no popup, installs to `/Applications`):**
+>   * BLE Link (`Instax Printer.app`): `curl -fsSL https://raw.githubusercontent.com/analogbits/Instax-Offline-Printer/main/macOS/install-macos.sh | bash`
+>   * Legacy SP-1/2/3 (`Legacy Instax Printer.app`): `curl -fsSL https://raw.githubusercontent.com/analogbits/Instax-Offline-Printer/main/macOS/install-macos.sh | bash -s -- legacy`
+>   * Mini Evo / Evo 2 (`Mini Evo Printer.app`): `curl -fsSL https://raw.githubusercontent.com/analogbits/Instax-Offline-Printer/main/macOS/install-macos.sh | bash -s -- evo`
+>   * All three: add `all` instead of `evo`.
+> * **No Terminal:** Click **Done** → open **System Settings → Privacy & Security** → scroll to the blocked app → click **Open Anyway** *(or run `xattr -cr "/path/to/Instax Printer.app"` in Terminal)*.
+> * **Zero Warnings Ever:** Use the **Web App** in Chrome/Edge/Brave or the standalone **`.html`** download above.
+
 ---
 
 ### 🪟 2. Windows (`Windows/`, `Legacy-Instax-Printer/Windows/` & `Mini-Evo-Offline/Windows/`)

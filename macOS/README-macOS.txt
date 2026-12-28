@@ -29,6 +29,9 @@ Bluetooth Low Energy (100% offline).
 How to Run:
   * Double-click "Instax Printer.app" in Finder.
   * (Optional) Drag "Instax Printer.app" to your Applications folder.
+  * If macOS shows "Not Opened / Apple could not verify...":
+    - GUI: Click Done -> System Settings -> Privacy & Security -> Open Anyway.
+    - Terminal: xattr -cr "/path/to/Instax Printer.app"
 
 Key Features & Shortcuts:
   * Apple Photos & iCloud Library: Click "Add from Photos" to browse your iCloud

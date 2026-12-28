@@ -15,6 +15,9 @@ HOW TO USE ON macOS:
    network ("INSTAX-XXXXXXXX").
 3. Open "Legacy Instax Printer.app" (also placed directly on your Desktop
    and in /Applications).
+   * If macOS shows "Not Opened / Apple could not verify...":
+     - GUI: Click Done -> System Settings -> Privacy & Security -> Open Anyway.
+     - Terminal: xattr -cr "/path/to/Legacy Instax Printer.app"
 4. Default printer IP is 192.168.0.251, Port 8080, and Factory PIN is 1111.
 5. Click "Connect Wi-Fi" to view your 10-LED film count and battery status,
    or toggle "Virtual SP Simulator" to test locally without a physical printer.
