@@ -7,7 +7,7 @@ A dedicated, 100% offline desktop and web application suite for Fujifilm's class
 
 🚀 **Try Online or Download Standalone Offline HTML:**
 - **Live Web App:** **[Legacy Instax Web Studio](https://analogbits.github.io/Instax-Offline-Printer/Legacy-Instax-Printer/Web-WiFi-Offline/LegacyInstaxPrinterWeb.html)** *(click the blue **`⬇️ Download Offline App (.html)`** button in the top bar anytime)*
-- **Direct Single-File Download:** **[⬇️ Download `LegacyInstaxPrinterWeb.html`](https://github.com/analogbits/Instax-Offline-Printer/releases/download/v2.3.0/LegacyInstaxPrinterWeb.html)**
+- **Direct Single-File Download:** **[⬇️ Download `LegacyInstaxPrinterWeb.html`](https://github.com/analogbits/Instax-Offline-Printer/releases/latest/download/LegacyInstaxPrinterWeb.html)**
 
 ---
 

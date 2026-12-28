@@ -14,7 +14,7 @@
 > - **🎞️ [👉 Launch Legacy Wi-Fi Direct Web Printer (Instax SHARE SP-1 • SP-2 • SP-3)](https://analogbits.github.io/Instax-Offline-Printer/Legacy-Instax-Printer/Web-WiFi-Offline/LegacyInstaxPrinterWeb.html)** *(Works on Mac, Windows, Linux, Android & iOS)*
 >
 > 💾 **Direct Single-File Offline HTML Downloads** *(save & double-click anytime with zero internet, or click the blue **`⬇️ Download Offline App (.html)`** button inside any live web app above)*:  
-> [⬇️ **`InstaxPrinterWeb.html`** (BLE Link)](https://github.com/analogbits/Instax-Offline-Printer/releases/download/v2.3.0/InstaxPrinterWeb.html) • [⬇️ **`MiniEvoPrinterWeb.html`** (Mini Evo / Evo 2)](https://github.com/analogbits/Instax-Offline-Printer/releases/download/v2.3.0/MiniEvoPrinterWeb.html) • [⬇️ **`LegacyInstaxPrinterWeb.html`** (SHARE SP-1/2/3)](https://github.com/analogbits/Instax-Offline-Printer/releases/download/v2.3.0/LegacyInstaxPrinterWeb.html)
+> [⬇️ **`InstaxPrinterWeb.html`** (BLE Link)](https://github.com/analogbits/Instax-Offline-Printer/releases/latest/download/InstaxPrinterWeb.html) • [⬇️ **`MiniEvoPrinterWeb.html`** (Mini Evo / Evo 2)](https://github.com/analogbits/Instax-Offline-Printer/releases/latest/download/MiniEvoPrinterWeb.html) • [⬇️ **`LegacyInstaxPrinterWeb.html`** (SHARE SP-1/2/3)](https://github.com/analogbits/Instax-Offline-Printer/releases/latest/download/LegacyInstaxPrinterWeb.html)
 
 A complete, self-contained suite of native standalone applications, mobile apps, Adobe Lightroom Classic & Linux Darktable plugins, command-line tools, and zero-install offline utilities for printing directly to:
 * **Bluetooth Low Energy (BLE) Printers:** **Fujifilm Instax SQUARE Link**, **Instax Link WIDE / WIDE 2**, and **Instax Mini Link (1, 2, 3, & Link+)**
