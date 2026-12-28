@@ -64,7 +64,7 @@ Just like the main Instax Offline Printer suite, **Mini Evo & Mini Evo 2** inclu
 #### 🍏 macOS (`macOS/` — `Mini-Evo-Printer-macOS.zip`)
 | Component | How to Run | Description |
 | :--- | :--- | :--- |
-| **`Mini Evo Printer.app`** | Double-click in Finder | **Native Swift macOS Desktop App.** Embeds the complete Mini Evo Studio with a direct native macOS `CoreBluetooth` + `Network.NWConnection` TCP hardware bridge (bypasses Apple's Safari/WebKit Web Bluetooth block!), custom rangefinder `.icns` icon, native camera discovery picker, and native Finder Open/Save dialogs. |
+| **`Mini Evo Printer.app`** | Double-click in Finder | **Native Swift macOS Desktop App.** Embeds the complete Mini Evo Studio with a direct native macOS `CoreBluetooth` + `Network.NWConnection` TCP hardware bridge (bypasses Apple's Safari/WebKit Web Bluetooth block!), custom rangefinder `.icns` icon, native camera discovery picker, and native Finder Open/Save dialogs. *1-line install (skips Gatekeeper popup):* `curl -fsSL https://raw.githubusercontent.com/analogbits/Instax-Offline-Printer/main/macOS/install-macos.sh \| bash -s -- evo` |
 | **`mini-evo`** | `./mini-evo status` / `./mini-evo print photo.jpg` | **Standalone Native Swift CLI.** Zero Python or external runtime needed. Supports `scan`, `status`, `print` (`--dry-run`, `--natural`, `--pin`), `shutter` (`--post-print`), and `sd-export` (`--profile evo2_compat`). |
 | **`Start-iPhone-WiFi-Bridge.command`** | Double-click in Finder | Hosts Mini Evo Studio on your home Wi-Fi (`http://192.168.1.x:8766`) so regular iPhone Safari can print via your Mac's Bluetooth. |
 | **`install-cli.sh`** | `./install-cli.sh` | Installs `mini-evo` system-wide to `/usr/local/bin/mini-evo`. |

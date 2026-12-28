@@ -9,6 +9,11 @@ INCLUDED COMPONENTS:
                              QR Codes, Remote Shutter, Full-Res 1600x600 microSD
                              DCF Exporter, and Live BLE Protocol Probe).
                              Zero Safari browser setup or Python required!
+                             * If macOS shows "Not Opened / Apple could not verify...":
+                               - GUI: Click Done -> System Settings -> Privacy & Security -> Open Anyway.
+                               - Terminal: xattr -cr "/path/to/Mini Evo Printer.app"
+                               - Or 1-line install (no popup):
+                                 curl -fsSL https://raw.githubusercontent.com/analogbits/Instax-Offline-Printer/main/macOS/install-macos.sh | bash -s -- evo
   2. mini-evo              — Standalone native macOS command-line binary.
                              Example: ./mini-evo --pin 1234 print photo.jpg
                              Test offline: ./mini-evo --simulator status

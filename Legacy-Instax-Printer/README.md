@@ -63,6 +63,8 @@ Unlike web browsers, all **native desktop applications** in this suite connect *
 
 #### Native macOS SwiftUI Application (`Legacy Instax Printer.app`):
 * **How to run:** Double-click **`Legacy Instax Printer.app`** (or unzip `Legacy-Instax-Printer-macOS.zip` and move it to your `/Applications` folder).
+  * **1-line install (no Gatekeeper popup):** `curl -fsSL https://raw.githubusercontent.com/analogbits/Instax-Offline-Printer/main/macOS/install-macos.sh | bash -s -- legacy`
+  * *If downloaded manually & macOS shows "Not Opened":* Click **Done → System Settings → Privacy & Security → Open Anyway**, or run `xattr -cr "/path/to/Legacy Instax Printer.app"`.
 * **Step-by-step workflow:**
   1. Join your printer's **`INSTAX-XXXXXXXX`** Wi-Fi in the macOS menu bar.
   2. Open **`Legacy Instax Printer.app`**.
