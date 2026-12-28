@@ -7,5 +7,14 @@ if ! command -v python3 >/dev/null 2>&1; then
     exit 1
 fi
 
-python3 -c "import PIL" >/dev/null 2>&1 || python3 -m pip install --user pillow
+if ! python3 -c "import tkinter, PIL" >/dev/null 2>&1; then
+    echo "[*] Installing Pillow / Tkinter dependencies..."
+    if command -v apt >/dev/null 2>&1 && [ "$(id -u)" -eq 0 ]; then
+        apt install -y python3-pil python3-tk python3-pil.imagetk 2>/dev/null || true
+    fi
+    pip3 install --user pillow --break-system-packages 2>/dev/null || \
+    pip3 install --user pillow 2>/dev/null || \
+    pip install pillow 2>/dev/null || true
+fi
+
 exec python3 LegacyInstaxPrinterGUI.py "$@"
