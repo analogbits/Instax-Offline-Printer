@@ -13,7 +13,7 @@
 > - **📷 [👉 Launch Hybrid Camera Offline Studio (Instax Mini Evo • Mini Evo 2)](https://analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/www/index.html)** *(Direct Phone → Camera Android APK, iOS CoreBluetooth project, 10×10 Expression Dials, Remote Shutter, Full-Res `1600 × 600` microSD DCF Exporter & Live BLE Protocol Probe!)*  
 > - **🎞️ [👉 Launch Legacy Wi-Fi Direct Web Printer (Instax SHARE SP-1 • SP-2 • SP-3)](https://analogbits.github.io/Instax-Offline-Printer/Legacy-Instax-Printer/Web-WiFi-Offline/LegacyInstaxPrinterWeb.html)** *(Works on Mac, Windows, Linux, Android & iOS)*
 >
-> 💾 **Direct Single-File Offline HTML Downloads** *(save & double-click anytime with zero internet, or click **`💾 Offline HTML`** inside any live web app above)*:  
+> 💾 **Direct Single-File Offline HTML Downloads** *(save & double-click anytime with zero internet, or click the blue **`⬇️ Download Offline App (.html)`** button inside any live web app above)*:  
 > [⬇️ **`InstaxPrinterWeb.html`** (BLE Link)](https://github.com/analogbits/Instax-Offline-Printer/releases/download/v2.3.0/InstaxPrinterWeb.html) • [⬇️ **`MiniEvoPrinterWeb.html`** (Mini Evo / Evo 2)](https://github.com/analogbits/Instax-Offline-Printer/releases/download/v2.3.0/MiniEvoPrinterWeb.html) • [⬇️ **`LegacyInstaxPrinterWeb.html`** (SHARE SP-1/2/3)](https://github.com/analogbits/Instax-Offline-Printer/releases/download/v2.3.0/LegacyInstaxPrinterWeb.html)
 
 A complete, self-contained suite of native standalone applications, mobile apps, Adobe Lightroom Classic & Linux Darktable plugins, command-line tools, and zero-install offline utilities for printing directly to:
