@@ -1,16 +1,25 @@
 # 📸 Instax Offline Printer Suite
 
-**100% offline printing for Fujifilm Instax printers & Mini Evo cameras** — no accounts, no cloud, no phone app required.
-
 [![Latest Release](https://img.shields.io/badge/Latest_Release-Downloads_(.zip_%7C_.html)-22c55e?style=for-the-badge&logo=github&logoColor=white)](https://github.com/analogbits/Instax-Offline-Printer/releases/latest)
 [![BLE Web App](https://img.shields.io/badge/BLE_Web_App-Link_Printers-3b82f6?style=for-the-badge&logo=googlechrome&logoColor=white)](https://analogbits.github.io/Instax-Offline-Printer/)
 [![Mini Evo Studio](https://img.shields.io/badge/Hybrid_Studio-Mini_Evo_%26_Evo_2-d89166?style=for-the-badge&logo=android&logoColor=white)](https://analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/www/index.html)
 [![Legacy Wi-Fi Web App](https://img.shields.io/badge/Legacy_Web_App-SHARE_SP--1%2F2%2F3-10b981?style=for-the-badge&logo=wifi&logoColor=white)](https://analogbits.github.io/Instax-Offline-Printer/Legacy-Instax-Printer/Web-WiFi-Offline/LegacyInstaxPrinterWeb.html)
 [![Documentation](https://img.shields.io/badge/Docs-Full_Runbook-8b5cf6?style=for-the-badge&logo=readthedocs&logoColor=white)](DOCUMENTATION.md)
 
+## 👋 Welcome
+
+This is a free, open-source suite of apps for printing directly to **Fujifilm Instax printers and Mini Evo cameras** from your computer, phone, or browser — **100% offline**. There are no accounts, no cloud uploads, and no reliance on Fujifilm keeping its mobile apps alive forever.
+
+Whether you want to print a single photo, build a multi-photo collage, run multiple printers side by side at a photobooth, or export straight from Lightroom Classic, Darktable, or Apple Photos, everything you need is right here.
+
+### What to Do Next
+1. **Pick your printer** in the table below (Link, Mini Evo, or older SHARE SP-1/2/3).
+2. **Choose how you want to run it** (browser web app, downloadable offline `.html`, or desktop/mobile app).
+3. **Follow the 3 quick checks before your first print**, then try a **0-Film Dry Run** if you want to test the connection without using film.
+
 ---
 
-## 1️⃣ Pick Your Printer
+## 1️⃣ Step 1: Pick Your Printer
 
 | Printer Family | Run in Browser *(Zero Install)* | Save Offline `.html` *(No Internet)* | Desktop / Mobile App |
 | :--- | :--- | :--- | :--- |
@@ -22,7 +31,7 @@
 
 ---
 
-## 2️⃣ Pick Your Device / OS
+## 2️⃣ Step 2: Pick Your Device / OS
 
 | Platform | Easiest Way to Start |
 | :--- | :--- |
@@ -59,7 +68,7 @@ Because these free open-source apps are not signed with a paid Apple Developer I
 
 ---
 
-## 3️⃣ Before Your First Print
+## 3️⃣ Step 3: Before Your First Print
 
 1. **Update printer firmware first** (especially **Instax Link WIDE**): factory firmware `0100` has a known BLE buffer bug that causes prints to hang midway. Open Fujifilm's official app once → **Settings → Firmware Update** → install `0101` or newer.
 2. **Turn OFF Bluetooth on your phone / tablet:** Instax printers only allow **one** active Bluetooth connection at a time. If your phone is connected, the printer hides itself from your computer. Power-cycle the printer once phone Bluetooth is off.
