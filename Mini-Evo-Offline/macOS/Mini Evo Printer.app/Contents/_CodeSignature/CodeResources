@@ -14,7 +14,7 @@
 		</data>
 		<key>Resources/www/index.html</key>
 		<data>
-		fzDUk9C2ttgvaFyXzWJet+gIUhg=
+		aTaVmFQrqXjZGAaAvaGbRGP3gTk=
 		</data>
 		<key>Resources/www/js/dcf_exporter.js</key>
 		<data>
@@ -30,7 +30,7 @@
 		</data>
 		<key>Resources/www/js/studio.js</key>
 		<data>
-		QanN88fE5rPNmMrtypfn+qHNKJA=
+		NP/UpxGu0OfKVtFJtXnbXJEAWak=
 		</data>
 		<key>Resources/www/js/transports.js</key>
 		<data>
@@ -42,7 +42,7 @@
 		</data>
 		<key>Resources/www/sw.js</key>
 		<data>
-		JO/fF001TqFWHLEhqYDFM0Ag23E=
+		MTc9F/KMvXaBebZQOBLa3gFqP14=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -51,10 +51,10 @@
 		<dict>
 			<key>cdhash</key>
 			<data>
-			zoDS6rfQ4mY7FtTb/MqOBzM8X8k=
+			8a+C1+sweX5UPdtDGqJOb9TUrV8=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"ce80d2eab7d0e2663b16d4dbfcca8e07333c5fc9"</string>
+			<string>cdhash H"f1af82d7eb30797e543ddb431aa24e6fd4d4ad5f"</string>
 		</dict>
 		<key>Resources/AppIcon.icns</key>
 		<dict>
@@ -74,7 +74,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			sii+SaZ04tl2QuqhD1qIdzlgOoZuRuACF0bEhgV2Azk=
+			oWZ2DPsOhiVrdU3FPM6B7oBCqAYqDmuC9xA+L/4+Ey8=
 			</data>
 		</dict>
 		<key>Resources/www/js/dcf_exporter.js</key>
@@ -102,7 +102,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			hSoqBwlMpXCSmFFhfQxJ5aQc1UHStkm4t4UbEbwts6U=
+			loF1dYYL9MSmedacKvVcb2k+AsJ/Ii/nIeP1PotnxF4=
 			</data>
 		</dict>
 		<key>Resources/www/js/transports.js</key>
@@ -123,7 +123,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			FYiT+gwUPg8GVXhtBg8lt9IP4TcxerCdppqZlAK5gog=
+			K0RuqGFYGD+gi2DqdAgUuiFnIkHN4udRMZeQcYNfiJc=
 			</data>
 		</dict>
 	</dict>

@@ -2060,6 +2060,24 @@
       await saveOrShareBytes(enc.bytes, `MiniEvo-600x800-${Date.now()}.jpg`, "image/jpeg");
       showToast("Saved 600 × 800 Instax Mini JPEG");
     };
+    const btnOffHtml = $("btnDownloadOfflineHtml");
+    if (btnOffHtml) {
+      btnOffHtml.onclick = async () => {
+        let htmlText = "";
+        try {
+          if (location.protocol === "http:" || location.protocol === "https:") {
+            const resp = await fetch("../MiniEvoPrinterWeb.html", { cache: "no-store" });
+            if (resp.ok) htmlText = await resp.text();
+          }
+        } catch (_) {}
+        if (!htmlText || htmlText.length < 1000) {
+          htmlText = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        }
+        const bytes = new TextEncoder().encode(htmlText);
+        await saveOrShareBytes(bytes, "MiniEvoPrinterWeb.html", "text/html");
+        showToast("Downloaded standalone MiniEvoPrinterWeb.html");
+      };
+    }
 
     // Connection & Print Lever
     $("btnQuickConnect").onclick = handleConnectToggle;

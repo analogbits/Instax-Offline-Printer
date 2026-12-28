@@ -5,6 +5,10 @@ A dedicated, 100% offline desktop and web application suite for Fujifilm's class
 - **Fujifilm Instax SHARE SP-2™** (`600 × 800 px` • Instax Mini Film)
 - **Fujifilm Instax SHARE SP-3™** (`800 × 800 px` • Instax SQUARE Film)
 
+🚀 **Try Online or Download Standalone Offline HTML:**
+- **Live Web App:** **[Legacy Instax Web Studio](https://analogbits.github.io/Instax-Offline-Printer/Legacy-Instax-Printer/Web-WiFi-Offline/LegacyInstaxPrinterWeb.html)** *(click **`💾 Offline HTML`** in the top bar anytime)*
+- **Direct Single-File Download:** **[⬇️ Download `LegacyInstaxPrinterWeb.html`](https://github.com/analogbits/Instax-Offline-Printer/releases/download/v2.3.0/LegacyInstaxPrinterWeb.html)**
+
 ---
 
 ## ✨ Key Features Across All Platforms

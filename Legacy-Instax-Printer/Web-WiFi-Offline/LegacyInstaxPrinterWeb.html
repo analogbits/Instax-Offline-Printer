@@ -351,6 +351,9 @@
     <!-- Network Settings & Diagnostics Button -->
     <button class="secondary" id="btnTest" onclick="openWiFiDiagnostics()" title="Configure custom IP/PIN, scan nearby Wi-Fi airwaves, or test TCP 8080 reachability">⚙️ Network &amp; Diagnostics</button>
 
+    <!-- Download Offline HTML Button -->
+    <button class="secondary" id="btnDownloadOfflineHtml" onclick="actionDownloadOfflineHtml()" title="Download this entire app as a single 100% offline .html file" style="padding:6px 10px; font-size:11px;">💾 Offline HTML</button>
+
     <!-- Dry Run Toggle -->
     <label style="font-size:11px; display:flex; align-items:center; gap:5px; color:var(--amber); cursor:pointer; margin-left:auto;">
       <input type="checkbox" id="dryRunToggle" /> Dry Run (0-Film)
@@ -4429,6 +4432,29 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     a.download = `Instax-SHARE-${m}.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
+  }
+
+  async function actionDownloadOfflineHtml() {
+    let htmlText = '';
+    try {
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        const resp = await fetch(window.location.href, { cache: 'no-store' });
+        if (resp.ok) htmlText = await resp.text();
+      }
+    } catch (_) {}
+    if (!htmlText || htmlText.length < 1000) {
+      htmlText = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    }
+    const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'LegacyInstaxPrinterWeb.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    log('💾 Downloaded standalone offline file: LegacyInstaxPrinterWeb.html');
   }
 
   // File picker handlers

@@ -6,6 +6,9 @@
 👉 **[Launch Mini Evo Offline Studio (`analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/`)](https://analogbits.github.io/Instax-Offline-Printer/Mini-Evo-Offline/www/index.html)**
 *(Includes a built-in **Virtual Mini Evo / Mini Evo 2 Hardware Simulator** so you can test the 10×10 dials, print lever, pairing handshake, and remote shutter immediately with zero hardware!)*
 
+💾 **Direct Single-File Offline HTML Download:**
+👉 **[⬇️ Download `MiniEvoPrinterWeb.html`](https://github.com/analogbits/Instax-Offline-Printer/releases/download/v2.3.0/MiniEvoPrinterWeb.html)** *(or click **`💾 Offline HTML`** in the top bar of the live web app to save a standalone self-contained file)*
+
 📱 **Download Native Android APK (Zero Computer Needed):**
 👉 Grab **`Mini-Evo-Offline-Android.apk`** from [**Releases**](https://github.com/analogbits/Instax-Offline-Printer/releases) or the latest [**GitHub Actions Build Artifact**](https://github.com/analogbits/Instax-Offline-Printer/actions) to connect **directly from your Android phone to your camera** over Bluetooth LE 5.2 or Mini Evo 2 peer-to-peer Wi-Fi!
 

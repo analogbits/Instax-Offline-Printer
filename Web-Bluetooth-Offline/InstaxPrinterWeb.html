@@ -321,6 +321,7 @@
       <span class="badge" id="badgeFilm">Film: --/10</span>
       <span class="badge" id="badgeBattery">Battery: --%</span>
       <span class="badge green" id="badgeMode">100% Offline</span>
+      <button type="button" class="secondary" id="btnDownloadOfflineHtml" onclick="actionDownloadOfflineHtml()" title="Download this entire app as a single 100% offline .html file" style="padding: 4px 10px; font-size: 11px; border-radius: 20px;">💾 Offline HTML</button>
     </div>
   </header>
 
@@ -5447,6 +5448,29 @@ async function actionSaveImage() {
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 3000);
   log(`Downloaded ${filename}`);
+}
+
+async function actionDownloadOfflineHtml() {
+  let htmlText = '';
+  try {
+    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+      const resp = await fetch(window.location.href, { cache: 'no-store' });
+      if (resp.ok) htmlText = await resp.text();
+    }
+  } catch (_) {}
+  if (!htmlText || htmlText.length < 1000) {
+    htmlText = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  }
+  const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'InstaxPrinterWeb.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  log('💾 Downloaded standalone offline file: InstaxPrinterWeb.html');
 }
 
 // Auto-detect Local Wi-Fi Bluetooth Bridge (--serve / instax_wifi_bridge.py) OR show Browser capability notice
